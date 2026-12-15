@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>مسیر عشق — سفر اربعین</title>
+<title>مسیر عشق — سفر اربعین | ساخته امیرسام آجورلو</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;700;900&display=swap" rel="stylesheet">
@@ -13,12 +13,14 @@
   body{font-family:'Vazirmatn',Tahoma,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
   #app{position:fixed;inset:0;overflow:hidden}
   canvas{display:block;position:absolute;inset:0}
-  #hud{position:absolute;inset:0;pointer-events:none;padding:12px 14px;display:flex;flex-direction:column;gap:10px;
+
+  #hud{position:absolute;inset:0;pointer-events:none;padding:12px 14px;display:flex;flex-direction:column;gap:8px;
        opacity:1;transition:opacity .4s ease;z-index:5}
   #hud.hidden{opacity:0}
+
   .progress-box{background:linear-gradient(135deg,rgba(12,18,36,.68),rgba(6,10,22,.58));
     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-    border:1px solid rgba(255,220,150,.22);border-radius:20px;padding:10px 16px 8px;
+    border:1px solid rgba(255,220,150,.24);border-radius:20px;padding:10px 16px 8px;
     box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
   .progress-track{position:relative;height:9px;border-radius:99px;background:rgba(255,255,255,.12);
     box-shadow:inset 0 1px 4px rgba(0,0,0,.6);margin-bottom:8px}
@@ -29,8 +31,14 @@
     border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd97a 55%,#d9781c);
     box-shadow:0 0 14px rgba(255,209,122,.95),0 2px 6px rgba(0,0,0,.5);transition:right .12s linear}
   .progress-labels{display:flex;justify-content:space-between;align-items:center;
-    font-size:12.5px;font-weight:700;color:rgba(255,255,255,.78)}
+    font-size:12px;font-weight:700;color:rgba(255,255,255,.78)}
   #kmLabel{color:#ffd98a;text-shadow:0 0 10px rgba(255,200,90,.5)}
+
+  .hud-credit{font-size:11px;font-weight:700;color:rgba(255,220,150,.82);
+    text-shadow:0 1px 6px rgba(0,0,0,.6);align-self:flex-start;
+    background:rgba(8,12,26,.38);padding:3px 10px;border-radius:99px;
+    border:1px solid rgba(255,220,150,.18);backdrop-filter:blur(8px)}
+
   .stats-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .stat{display:flex;align-items:center;gap:9px;
     background:linear-gradient(135deg,rgba(12,18,36,.68),rgba(6,10,22,.58));
@@ -38,7 +46,7 @@
     border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:8px 14px;
     box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1)}
   .stat-icon{font-size:17px;line-height:1;filter:drop-shadow(0 0 8px rgba(120,220,255,.6))}
-  .energy-bar{width:112px;height:11px;border-radius:99px;background:rgba(255,255,255,.12);
+  .energy-bar{width:110px;height:11px;border-radius:99px;background:rgba(255,255,255,.12);
     overflow:hidden;box-shadow:inset 0 1px 4px rgba(0,0,0,.6)}
   .energy-fill{height:100%;width:100%;border-radius:99px;
     background:linear-gradient(90deg,#29b6f6,#7ee8fa,#c6f8ff);
@@ -46,65 +54,94 @@
   .energy-fill.low{background:linear-gradient(90deg,#ff4757,#ff8a5c);box-shadow:0 0 14px rgba(255,90,90,.85)}
   .score-val{font-weight:900;font-size:16px;color:#ffd98a;min-width:38px;text-align:center;
     text-shadow:0 0 12px rgba(255,200,90,.55)}
-  #toast{position:absolute;top:24%;left:50%;transform:translate(-50%,-12px) scale(.9);
-    font-size:17px;font-weight:900;padding:12px 26px;border-radius:99px;
+
+  /* دکمه‌های کنترل لمسی */
+  #ctrlPad{position:absolute;inset:0;pointer-events:none;z-index:6;display:none}
+  #ctrlPad.active{display:block}
+  .ctrl-btn{
+    position:absolute;bottom:22px;pointer-events:auto;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    font-family:inherit;font-weight:900;color:#fff;border:1px solid rgba(255,220,150,.35);
+    border-radius:99px;padding:12px 20px;font-size:15px;
+    background:linear-gradient(135deg,rgba(18,26,48,.78),rgba(8,12,24,.7));
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15);
+    transition:transform .12s ease, box-shadow .2s ease;
+    -webkit-user-select:none;user-select:none;
+  }
+  .ctrl-btn:active{transform:scale(.92)}
+  #jumpBtn{left:18px}
+  #slashBtn{right:18px;border-color:rgba(255,200,90,.6);
+    background:linear-gradient(135deg,rgba(92,56,14,.82),rgba(40,24,8,.8))}
+  #slashBtn.pulse{box-shadow:0 0 26px rgba(255,190,70,.85),0 10px 26px rgba(0,0,0,.5)}
+
+  #toast{position:absolute;top:23%;left:50%;transform:translate(-50%,-12px) scale(.9);
+    font-size:16px;font-weight:900;padding:11px 22px;border-radius:99px;
     background:linear-gradient(135deg,rgba(18,26,48,.92),rgba(10,14,28,.9));
     border:1px solid rgba(255,214,130,.45);
     box-shadow:0 12px 38px rgba(0,0,0,.6),0 0 30px rgba(255,200,110,.22);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    opacity:0;pointer-events:none;z-index:8;white-space:nowrap;
+    opacity:0;pointer-events:none;z-index:8;white-space:nowrap;max-width:92vw;
     transition:opacity .3s ease, transform .35s cubic-bezier(.2,1.4,.4,1)}
   #toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
-  .overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px;
+
+  .overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;
     background:radial-gradient(circle at 50% 32%,rgba(22,30,58,.72),rgba(3,5,12,.95));
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     opacity:0;pointer-events:none;transition:opacity .4s ease}
   .overlay.active{opacity:1;pointer-events:auto}
   .panel{width:min(530px,95vw);max-height:95vh;overflow-y:auto;
     background:linear-gradient(160deg,rgba(26,35,64,.94),rgba(10,14,28,.97));
-    border:1px solid rgba(255,220,150,.22);border-radius:28px;padding:26px 22px 22px;text-align:center;
+    border:1px solid rgba(255,220,150,.24);border-radius:28px;padding:24px 20px 20px;text-align:center;
     box-shadow:0 34px 90px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12);
     position:relative;animation:panelIn .5s cubic-bezier(.16,1,.3,1) both}
   @keyframes panelIn{from{opacity:0;transform:translateY(24px) scale(.95)}to{opacity:1;transform:none}}
   .panel::before{content:'';position:absolute;inset:0;border-radius:28px;pointer-events:none;
     background:radial-gradient(ellipse at 50% 0%,rgba(255,205,120,.18),transparent 62%)}
-  .logo{font-size:50px;line-height:1;margin-bottom:8px;
+  .logo{font-size:46px;line-height:1;margin-bottom:6px;
     filter:drop-shadow(0 0 28px rgba(255,200,110,.65));animation:float 3.4s ease-in-out infinite}
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-  h1{font-size:clamp(26px,7vw,38px);font-weight:900;line-height:1.25;
+  h1{font-size:clamp(25px,6.8vw,36px);font-weight:900;line-height:1.25;
     background:linear-gradient(180deg,#fff 10%,#ffd98a 55%,#e09b3a 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}
-  .sub{font-size:13.5px;font-weight:300;color:rgba(255,255,255,.72);margin-bottom:16px;line-height:1.85}
-  .name-box{text-align:right;margin-bottom:16px}
-  .name-box label{display:block;font-size:13px;font-weight:700;color:#ffd98a;margin-bottom:7px}
-  #playerName{width:100%;padding:14px 16px;border-radius:15px;border:1px solid rgba(255,220,150,.35);
+    -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+  .creator-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12.5px;font-weight:900;color:#1a1206;
+    background:linear-gradient(135deg,#ffe896,#f7c35c 55%,#dc942e);
+    padding:6px 16px;border-radius:99px;margin:4px 0 12px;
+    box-shadow:0 6px 18px rgba(224,155,58,.42),inset 0 1px 0 rgba(255,255,255,.75);
+  }
+  .sub{font-size:13px;font-weight:300;color:rgba(255,255,255,.74);margin-bottom:14px;line-height:1.8}
+  .name-box{text-align:right;margin-bottom:14px}
+  .name-box label{display:block;font-size:13px;font-weight:700;color:#ffd98a;margin-bottom:6px}
+  #playerName{width:100%;padding:13px 15px;border-radius:15px;border:1px solid rgba(255,220,150,.35);
     background:rgba(8,12,24,.72);color:#fff;font-family:inherit;font-size:16px;font-weight:700;
     outline:none;box-shadow:inset 0 2px 8px rgba(0,0,0,.45);transition:border-color .2s, box-shadow .2s}
   #playerName:focus{border-color:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.2),inset 0 2px 8px rgba(0,0,0,.45)}
   #playerName::placeholder{color:rgba(255,255,255,.35);font-weight:400}
-  .tips{display:flex;flex-direction:column;gap:8px;margin-bottom:18px;text-align:right}
-  .tip{display:flex;align-items:center;gap:11px;background:rgba(255,255,255,.055);
-    border:1px solid rgba(255,255,255,.1);border-radius:15px;padding:10px 14px;
-    font-size:13px;font-weight:500;color:rgba(255,255,255,.88)}
-  .tip span{font-size:18px;flex-shrink:0}
-  .btn{width:100%;padding:15px;border:none;border-radius:17px;cursor:pointer;
-    font-family:inherit;font-size:16.5px;font-weight:900;color:#1a1206;
+  .tips{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;text-align:right}
+  .tip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:9px 13px;
+    font-size:12.5px;font-weight:500;color:rgba(255,255,255,.88)}
+  .tip span{font-size:17px;flex-shrink:0}
+  .btn{width:100%;padding:14px;border:none;border-radius:16px;cursor:pointer;
+    font-family:inherit;font-size:16px;font-weight:900;color:#1a1206;
     background:linear-gradient(135deg,#ffe896,#f7c35c 45%,#dc942e);
     box-shadow:0 12px 36px rgba(224,155,58,.45),inset 0 1px 0 rgba(255,255,255,.8);
     transition:transform .16s ease, box-shadow .2s ease}
   .btn:active{transform:translateY(1px) scale(.985)}
   .btn.secondary{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.08));
     color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:14px;padding:12px}
-  .best{margin-top:12px;font-size:12px;color:rgba(255,255,255,.55)}
+  .best{margin-top:10px;font-size:11.5px;color:rgba(255,255,255,.55)}
   .best b{color:#ffd98a;font-weight:700}
-  .end-icon{font-size:52px;margin-bottom:6px;line-height:1;filter:drop-shadow(0 0 28px rgba(255,200,110,.7))}
-  .end-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 12px}
+  .end-icon{font-size:48px;margin-bottom:4px;line-height:1;filter:drop-shadow(0 0 28px rgba(255,200,110,.7))}
+  .end-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 10px}
   .end-stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
-    border-radius:14px;padding:10px 8px}
-  .end-stat .k{font-size:11px;color:rgba(255,255,255,.58);margin-bottom:4px}
-  .end-stat .v{font-size:16px;font-weight:900;color:#ffd98a}
-  .report-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-  #saveStatus{font-size:12px;margin-top:8px;color:#8ef0b0;min-height:18px;font-weight:700;line-height:1.6}
+    border-radius:13px;padding:9px 7px}
+  .end-stat .k{font-size:10.5px;color:rgba(255,255,255,.58);margin-bottom:3px}
+  .end-stat .v{font-size:15px;font-weight:900;color:#ffd98a}
+  .report-actions{display:flex;flex-direction:column;gap:7px;margin-top:8px}
+  #saveStatus{font-size:12px;margin-top:7px;color:#8ef0b0;min-height:17px;font-weight:700;line-height:1.5}
   .hidden{display:none!important}
   ::-webkit-scrollbar{width:0}
 </style>
@@ -112,6 +149,7 @@
 <body>
 <div id="app">
   <canvas id="game"></canvas>
+
   <div id="hud" class="hidden">
     <div class="progress-box">
       <div class="progress-track">
@@ -124,6 +162,7 @@
         <span>کربلای معلی</span>
       </div>
     </div>
+    <div class="hud-credit">✨ ساخته امیرسام آجورلو ✨</div>
     <div class="stats-row">
       <div class="stat">
         <span class="stat-icon">💧</span>
@@ -135,11 +174,19 @@
       </div>
     </div>
   </div>
+
+  <div id="ctrlPad">
+    <button class="ctrl-btn" id="jumpBtn">⬆️ پرش</button>
+    <button class="ctrl-btn" id="slashBtn">⚔️ شمشیر</button>
+  </div>
+
   <div id="toast"></div>
+
   <div class="overlay active" id="overlayStart">
     <div class="panel">
       <div class="logo">🕌</div>
       <h1>مسیر عشق</h1>
+      <div class="creator-badge">✨ طراحی و ساخت: امیرسام آجورلو ✨</div>
       <p class="sub">سفر پیاده‌روی اربعین<br>از نجف اشرف تا کربلای معلی</p>
       <div class="name-box">
         <label for="playerName">نام و نام خانوادگی زائر:</label>
@@ -147,17 +194,19 @@
       </div>
       <div class="tips">
         <div class="tip"><span>💧</span> آب و خرما جمع کن تا انرژی‌ات تمام نشود</div>
-        <div class="tip"><span>⛺</span> در موکب‌ها استراحت کن و حسنات بگیر</div>
-        <div class="tip"><span>⤴️</span> با لمس صفحه یا Space از موانع بپر</div>
+        <div class="tip"><span>🕌</span> در کیلومتر ۵ زیارت حرم امام علی (ع) نصیبت می‌شود</div>
+        <div class="tip"><span>⚔️</span> بعد از کیلومتر ۱۲ دشمن می‌آید؛ با شمشیر بزن!</div>
       </div>
       <button class="btn" id="startBtn">شروع سفر</button>
       <div class="best">بهترین رکورد این نشست: <b id="bestVal">۰</b></div>
     </div>
   </div>
+
   <div class="overlay" id="overlayEnd">
     <div class="panel">
       <div class="end-icon" id="endIcon">🏴</div>
       <h1 id="endTitle">به کربلا رسیدی!</h1>
+      <div class="creator-badge">ساخته امیرسام آجورلو</div>
       <p class="sub" id="endSub">قدم‌هایت مقبول درگاه الهی</p>
       <div class="end-stats">
         <div class="end-stat"><div class="k">زائر</div><div class="v" id="endName" style="font-size:13px">—</div></div>
@@ -165,14 +214,15 @@
         <div class="end-stat"><div class="k">حسنات</div><div class="v" id="endScore">۰</div></div>
         <div class="end-stat"><div class="k">مسافت طی‌شده</div><div class="v" id="endKm">۰</div></div>
         <div class="end-stat"><div class="k">آب / خرما</div><div class="v" id="endItems" style="font-size:14px">۰ / ۰</div></div>
-        <div class="end-stat"><div class="k">موکب‌ها</div><div class="v" id="endMawkib">۰</div></div>
+        <div class="end-stat"><div class="k">دشمنان شکست‌خورده</div><div class="v" id="endEnemies">۰</div></div>
       </div>
       <div class="report-actions">
         <button class="btn" id="saveFolderBtn">💾 ذخیره در پوشه مجزا روی گوشی</button>
         <button class="btn secondary" id="saveQuickBtn">⬇️ دانلود فایل گزارش در Downloads</button>
+        <button class="btn" id="restartBtn" style="background:linear-gradient(135deg,#9be8b0,#4cc47a 50%,#278a50);color:#062012">🔄 شروع دوباره</button>
+        <button class="btn secondary" id="changeNameBtn">✏️ تغییر نام و شروع</button>
       </div>
       <div id="saveStatus"></div>
-      <button class="btn secondary" id="restartBtn" style="margin-top:8px">🔄 سفر جدید (تغییر نام)</button>
       <div class="best">بهترین رکورد این نشست: <b id="bestVal2">۰</b></div>
     </div>
   </div>
@@ -293,16 +343,19 @@ function makeStars(){
     });
   }
 }
+
 const G = {
   state:'menu', t:0, progress:0, energy:100, score:0, combo:0, comboT:0,
   worldX:0, speed:400, jumpY:0, jumpV:0, onGround:true,
-  obstacles:[], items:[], bgs:[], particles:[], sparks:[],
-  spawnObsT:1.5, spawnItemT:1.0, spawnBgT:0.28,
+  obstacles:[], items:[], enemies:[], bgs:[], particles:[], sparks:[],
+  spawnObsT:1.5, spawnItemT:1.0, spawnBgT:0.28, spawnEnemyT:1.8,
   dustT:0, footT:0, shake:0, flash:0, flashColor:'255,120,120',
-  mawkibPoints:[0.09,0.23,0.38,0.53,0.68,0.83,0.94], mawkibIdx:0,
+  mawkibPoints:[0.22,0.36,0.50,0.64,0.78,0.91], mawkibIdx:0,
+  aliPassed:false, combatStarted:false, combatToastShown:false,
+  slashT:0, slashCD:0, autoSlashWindow:0,
   hudT:0, sessionBest:0,
-  playerName:'', waterCount:0, datesCount:0, obstaclesHit:0, mawkibsVisited:0, maxCombo:0,
-  playTime:0, autoSaved:false
+  playerName:'', waterCount:0, datesCount:0, obstaclesHit:0, mawkibsVisited:0,
+  enemiesDefeated:0, maxCombo:0, playTime:0, autoSaved:false
 };
 let NIGHT=0;
 function playerX(){ return VW*0.23; }
@@ -310,12 +363,14 @@ function playerX(){ return VW*0.23; }
 function resetGame(){
   G.t=0; G.progress=0; G.energy=100; G.score=0; G.combo=0; G.comboT=0;
   G.worldX=0; G.jumpY=0; G.jumpV=0; G.onGround=true;
-  G.obstacles=[]; G.items=[]; G.bgs=[]; G.particles=[]; G.sparks=[]; floatingTexts=[];
-  G.spawnObsT=1.5; G.spawnItemT=0.9; G.spawnBgT=0.25;
+  G.obstacles=[]; G.items=[]; G.enemies=[]; G.bgs=[]; G.particles=[]; G.sparks=[]; floatingTexts=[];
+  G.spawnObsT=1.5; G.spawnItemT=0.9; G.spawnBgT=0.25; G.spawnEnemyT=1.6;
   G.dustT=0; G.footT=0; G.shake=0; G.flash=0; G.mawkibIdx=0;
+  G.aliPassed=false; G.combatStarted=false; G.combatToastShown=false;
+  G.slashT=0; G.slashCD=0; G.autoSlashWindow=0;
   G.speed=VW*0.42;
   G.waterCount=0; G.datesCount=0; G.obstaclesHit=0; G.mawkibsVisited=0;
-  G.maxCombo=0; G.playTime=0; G.autoSaved=false;
+  G.enemiesDefeated=0; G.maxCombo=0; G.playTime=0; G.autoSaved=false;
   document.getElementById('saveStatus').textContent='';
   for(let i=0;i<4;i++) spawnBg(true);
 }
@@ -331,13 +386,17 @@ function closeKeyboard(){
 function startGame(){
   audioInit();
   const nameInput = document.getElementById('playerName');
-  const nm = nameInput.value.trim();
+  let nm = nameInput.value.trim();
   if(!nm){
-    showToast('لطفاً ابتدا نام خود را وارد کنید', '#ff9f68');
-    nameInput.focus();
-    return;
+    if(G.playerName && G.state==='over') nm = G.playerName;
+    else {
+      showToast('لطفاً ابتدا نام خود را وارد کنید', '#ff9f68');
+      nameInput.focus();
+      return;
+    }
   }
   G.playerName = nm;
+  nameInput.value = nm;
   closeKeyboard();
   setTimeout(closeKeyboard, 60);
   resetGame();
@@ -345,6 +404,7 @@ function startGame(){
   document.getElementById('overlayStart').classList.remove('active');
   document.getElementById('overlayEnd').classList.remove('active');
   document.getElementById('hud').classList.remove('hidden');
+  document.getElementById('ctrlPad').classList.add('active');
   beep(440,0.1,'sine',0.05); setTimeout(()=>beep(660,0.14,'sine',0.05),85);
 }
 
@@ -353,6 +413,7 @@ function buildReport(){
   const resultText = G.state==='win' ? 'رسیدن به کربلا (پیروزی)' : 'اتمام انرژی';
   const now = new Date();
   return {
+    creator: 'امیرسام آجورلو',
     playerName: G.playerName || 'زائر ناشناس',
     result: resultText,
     score: finalScore,
@@ -363,6 +424,7 @@ function buildReport(){
     datesCollected: G.datesCount,
     obstaclesHit: G.obstaclesHit,
     mawkibsVisited: G.mawkibsVisited,
+    enemiesDefeated: G.enemiesDefeated,
     maxCombo: G.maxCombo,
     timestampISO: now.toISOString(),
     localTime: now.toLocaleString('fa-IR')
@@ -371,6 +433,7 @@ function buildReport(){
 
 function reportToText(r){
   return `گزارش سفر اربعین — مسیر عشق
+سازنده بازی: امیرسام آجورلو
 ============================
 نام زائر: ${r.playerName}
 نتیجه: ${r.result}
@@ -382,6 +445,7 @@ function reportToText(r){
 خرماهای جمع‌آوری‌شده: ${faNum(r.datesCollected)}
 برخورد با موانع: ${faNum(r.obstaclesHit)}
 موکب‌های زیارت‌شده: ${faNum(r.mawkibsVisited)}
+دشمنان شکست‌خورده: ${faNum(r.enemiesDefeated)}
 بیشترین زنجیره: ${faNum(r.maxCombo)}
 زمان ثبت (محلی): ${r.localTime}
 زمان ثبت (ISO): ${r.timestampISO}
@@ -469,7 +533,9 @@ async function saveRunReport(mode){
 
 function endGame(win){
   G.state = win ? 'win' : 'over';
+  closeKeyboard();
   document.getElementById('hud').classList.add('hidden');
+  document.getElementById('ctrlPad').classList.remove('active');
   const finalScore = Math.max(0, Math.round(G.score));
   if(finalScore > G.sessionBest){ G.sessionBest = finalScore; }
   document.getElementById('endIcon').textContent = win ? '🏴' : '💧';
@@ -480,7 +546,7 @@ function endGame(win){
   document.getElementById('endScore').textContent = faNum(finalScore);
   document.getElementById('endKm').textContent = faNum(clamp(G.progress,0,1)*80,1)+' کیلومتر';
   document.getElementById('endItems').textContent = faNum(G.waterCount)+' / '+faNum(G.datesCount);
-  document.getElementById('endMawkib').textContent = faNum(G.mawkibsVisited);
+  document.getElementById('endEnemies').textContent = faNum(G.enemiesDefeated);
   document.getElementById('bestVal2').textContent = faNum(G.sessionBest);
   document.getElementById('bestVal').textContent = faNum(G.sessionBest);
   if(win) chime(); else { beep(220,0.35,'sawtooth',0.055); setTimeout(()=>beep(150,0.5,'sawtooth',0.045),120); }
@@ -498,10 +564,10 @@ function showToast(text,color){
   const el=document.getElementById('toast');
   el.textContent=text; el.style.color=color||'#ffd98a';
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),1750);
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
 }
 function addFloatText(x,y,txt,color){
-  floatingTexts.push({x,y,txt,color:color||'#ffe08a',life:1.1,maxLife:1.1});
+  floatingTexts.push({x,y,txt,color:color||'#ffe08a',life:1.15,maxLife:1.15});
 }
 
 function drawAtmosphere(hour){
@@ -582,38 +648,144 @@ function drawAtmosphere(hour){
     ctx.fill();
     ctx.restore();
   }
- }function drawHorizonLandmarks(){
-  // 1) Najaf shrine silhouette at start
-  const nf = clamp(1 - G.progress*2.2, 0, 1);
-  if(nf>0.01){
-    ctx.save();
-    ctx.globalAlpha = nf * 0.55;
-    const bx = VW*0.18 - G.progress*VW*0.5;
+     }// میله ۵ کیلومتر: progress = 5 / 80 = 0.0625
+const ALI_PROGRESS = 5 / 80;
+// شروع دشمن‌ها بعد از ۱۲ کیلومتر
+const COMBAT_PROGRESS = 12 / 80;
+
+function drawImamAliShrine(x, y, scale){
+  ctx.save();
+  const s = scale;
+  // هاله نور ملکوتی
+  const glow = ctx.createRadialGradient(x, y-75*s, 10, x, y-75*s, 190*s);
+  glow.addColorStop(0, 'rgba(255,236,160,0.55)');
+  glow.addColorStop(0.45, 'rgba(255,210,110,0.24)');
+  glow.addColorStop(1, 'rgba(255,200,100,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath(); ctx.arc(x, y-75*s, 190*s, 0, 6.28); ctx.fill();
+
+  const gold = col([236,190,86],[140,120,74]);
+  const goldHi = col([255,246,196],[190,172,116]);
+  const tile = col([36,144,156],[18,68,82]);
+  const tileHi = col([92,210,216],[36,104,118]);
+
+  // ایوان فیروزه‌ای
+  ctx.fillStyle = tile;
+  ctx.beginPath();
+  ctx.roundRect(x-58*s, y-48*s, 116*s, 48*s, 8*s);
+  ctx.fill();
+  ctx.strokeStyle = goldHi; ctx.lineWidth = 3*s;
+  ctx.beginPath();
+  ctx.roundRect(x-52*s, y-44*s, 104*s, 44*s, 12*s);
+  ctx.stroke();
+  // کاشی‌کاری داخل ایوان
+  ctx.fillStyle = tileHi;
+  ctx.beginPath();
+  ctx.moveTo(x-36*s, y-4*s);
+  ctx.lineTo(x-36*s, y-26*s);
+  ctx.quadraticCurveTo(x, y-48*s, x+36*s, y-26*s);
+  ctx.lineTo(x+36*s, y-4*s);
+  ctx.closePath(); ctx.fill();
+  // کتیبه طلایی «یا علی»
+  ctx.fillStyle = col([255,244,196],[180,160,110]);
+  ctx.font = `900 ${13*s}px Vazirmatn, Tahoma, sans-serif`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('یا علی (ع)', x, y-18*s);
+
+  // گنبد طلایی اصلی
+  const dg = ctx.createLinearGradient(x-36*s, y-96*s, x+36*s, y-46*s);
+  dg.addColorStop(0, goldHi);
+  dg.addColorStop(0.55, gold);
+  dg.addColorStop(1, col([168,124,48],[96,80,52]));
+  ctx.fillStyle = dg;
+  ctx.beginPath();
+  ctx.moveTo(x-34*s, y-46*s);
+  ctx.bezierCurveTo(x-38*s, y-98*s, x-16*s, y-112*s, x, y-116*s);
+  ctx.bezierCurveTo(x+16*s, y-112*s, x+38*s, y-98*s, x+34*s, y-46*s);
+  ctx.closePath(); ctx.fill();
+  // برق گنبد
+  ctx.fillStyle = 'rgba(255,255,240,0.45)';
+  ctx.beginPath();
+  ctx.ellipse(x-12*s, y-76*s, 8*s, 20*s, -0.25, 0, 6.28);
+  ctx.fill();
+
+  // نوک گنبد
+  ctx.strokeStyle = goldHi; ctx.lineWidth = 3.5*s;
+  ctx.beginPath(); ctx.moveTo(x, y-116*s); ctx.lineTo(x, y-142*s); ctx.stroke();
+  ctx.fillStyle = goldHi;
+  ctx.beginPath(); ctx.arc(x, y-146*s, 5*s, 0, 6.28); ctx.fill();
+
+  // دو گلدسته طلایی
+  [-74, 74].forEach(dx => {
+    const mx = x + dx*s;
+    ctx.fillStyle = gold;
+    ctx.fillRect(mx-7*s, y-118*s, 14*s, 118*s);
+    // بالکن گلدسته
+    ctx.fillStyle = goldHi;
+    ctx.fillRect(mx-12*s, y-76*s, 24*s, 5*s);
+    ctx.fillRect(mx-10*s, y-52*s, 20*s, 4*s);
+    // سر گلدسته
+    ctx.fillStyle = gold;
+    ctx.beginPath();
+    ctx.moveTo(mx-9*s, y-118*s);
+    ctx.lineTo(mx, y-142*s);
+    ctx.lineTo(mx+9*s, y-118*s);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = goldHi; ctx.lineWidth = 2.5*s;
+    ctx.beginPath(); ctx.moveTo(mx, y-142*s); ctx.lineTo(mx, y-154*s); ctx.stroke();
+  });
+
+  // پرچم‌های سبز و قرمز اطراف حرم
+  [-100, 100].forEach((dx, idx) => {
+    ctx.strokeStyle = col([120,92,58],[36,34,46]); ctx.lineWidth = 2.6*s;
+    ctx.beginPath(); ctx.moveTo(x+dx*s, y); ctx.lineTo(x+dx*s, y-72*s); ctx.stroke();
+    ctx.fillStyle = idx===0 ? col([32,148,78],[14,58,36]) : col([198,42,46],[86,22,28]);
+    ctx.beginPath();
+    ctx.moveTo(x+dx*s, y-72*s);
+    ctx.quadraticCurveTo(x+(dx+14)*s, y-68*s, x+(dx+26)*s, y-64*s);
+    ctx.lineTo(x+(dx+26)*s, y-46*s);
+    ctx.quadraticCurveTo(x+(dx+14)*s, y-50*s, x+dx*s, y-54*s);
+    ctx.closePath(); ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function drawHorizonLandmarks(){
+  // 1) حرم امام علی (ع) دقیقاً در کیلومتر ۵ (progress ≈ 0.0625)
+  const aliRangeStart = 0.032, aliRangeEnd = 0.092;
+  if(G.progress >= aliRangeStart && G.progress <= aliRangeEnd){
+    const t = (G.progress - aliRangeStart) / (aliRangeEnd - aliRangeStart);
+    const ax = VW + 260 - t * (VW + 520);
+    const ay = GROUND_Y - 10;
+    drawImamAliShrine(ax, ay, 1.12);
+  } else if(G.progress < aliRangeStart){
+    // نشانه دور نجف در ابتدای راه
+    const bx = VW*0.22 - G.progress*VW*2.2;
     const by = GROUND_Y - 62;
+    ctx.save();
+    ctx.globalAlpha = 0.48;
     ctx.fillStyle = rgb(mix([118,98,132],[26,30,64],NIGHT));
     ctx.beginPath(); ctx.arc(bx, by-26, 26, Math.PI, 0); ctx.fill();
     ctx.fillRect(bx-28, by-26, 56, 26);
-    ctx.fillRect(bx-5, by-64, 10, 14);
-    ctx.beginPath(); ctx.arc(bx, by-64, 7, 0, 6.28); ctx.fill();
     [-44, 44].forEach(dx=>{
       ctx.fillRect(bx+dx-5, by-66, 10, 66);
       ctx.beginPath(); ctx.arc(bx+dx, by-70, 8, 0, 6.28); ctx.fill();
-      ctx.fillRect(bx+dx-2.5, by-84, 5, 16);
     });
     ctx.restore();
   }
 
-  // 2) Karbala golden shrine growing as we approach end
+  // 2) حرم کربلای معلی در نزدیکی پایان
   const kf = clamp((G.progress - 0.55)/0.45, 0, 1);
   if(kf>0.01){
     ctx.save();
-    ctx.globalAlpha = kf * 0.85;
+    ctx.globalAlpha = kf * 0.88;
     const kx = VW*(1.06 - kf*0.78);
     const ky = GROUND_Y - 72;
     const gold = mix([214,168,86],[110,96,68],NIGHT);
     const goldHi = mix([255,232,160],[170,150,100],NIGHT);
     const gl = ctx.createRadialGradient(kx, ky-38, 4, kx, ky-38, 140*kf+30);
-    gl.addColorStop(0,`rgba(255,224,130,${0.36*kf})`);
+    gl.addColorStop(0,`rgba(255,224,130,${0.38*kf})`);
     gl.addColorStop(1,'rgba(255,224,130,0)');
     ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(kx,ky-38,140*kf+30,0,6.28); ctx.fill();
     ctx.fillStyle = rgb(gold);
@@ -638,7 +810,7 @@ function drawAtmosphere(hour){
     ctx.restore();
   }
 
-  // 3) Distant desert arches (fixed: no clearRect hole)
+  // 3) طاق‌های کاروان‌سرای بیابانی + تابلوی سازنده امیرسام آجورلو
   ctx.save();
   const midA = Math.sin(G.progress*Math.PI);
   ctx.globalAlpha = (0.18 + 0.12*midA);
@@ -651,16 +823,35 @@ function drawAtmosphere(hour){
     ctx.moveTo(ax-52, ay+44); ctx.lineTo(ax-52, ay);
     ctx.quadraticCurveTo(ax, ay-38, ax+52, ay);
     ctx.lineTo(52+ax, ay+44); ctx.closePath(); ctx.fill();
-    // doorway drawn with slightly darker solid color instead of clearRect
     ctx.fillStyle = rgb(mix([118,92,92],[20,24,48],NIGHT), 0.85);
     ctx.beginPath();
-    ctx.moveTo(ax-15, ay+44);
-    ctx.lineTo(ax-15, ay+20);
+    ctx.moveTo(ax-15, ay+44); ctx.lineTo(ax-15, ay+20);
     ctx.quadraticCurveTo(ax, ay+4, ax+15, ay+20);
-    ctx.lineTo(ax+15, ay+44);
-    ctx.closePath(); ctx.fill();
+    ctx.lineTo(ax+15, ay+44); ctx.closePath(); ctx.fill();
     ctx.fillStyle = rgb(mix([148,118,116],[28,32,62],NIGHT));
   }
+  ctx.restore();
+}
+
+function drawCreatorSign(x, y, s){
+  ctx.save();
+  // پایه‌های تابلو
+  ctx.fillStyle = col([102,76,46],[34,30,42]);
+  ctx.fillRect(x-34*s, y-40*s, 5*s, 40*s);
+  ctx.fillRect(x+29*s, y-40*s, 5*s, 40*s);
+  // تخته طلایی
+  const g = ctx.createLinearGradient(x-46*s, y-64*s, x+46*s, y-36*s);
+  g.addColorStop(0, col([255,238,168],[126,108,70]));
+  g.addColorStop(0.5, col([224,172,66],[90,76,48]));
+  g.addColorStop(1, col([180,128,40],[64,54,36]));
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.roundRect(x-46*s, y-64*s, 92*s, 26*s, 7*s); ctx.fill();
+  ctx.strokeStyle = col([96,64,22],[30,26,20]); ctx.lineWidth = 2*s;
+  ctx.beginPath(); ctx.roundRect(x-46*s, y-64*s, 92*s, 26*s, 7*s); ctx.stroke();
+  ctx.fillStyle = col([64,38,10],[24,20,14]);
+  ctx.font = `900 ${11.5*s}px Vazirmatn, Tahoma, sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('امیرسام آجورلو', x, y-51*s);
   ctx.restore();
 }
 
@@ -710,6 +901,16 @@ function drawGround(){
     ctx.beginPath(); ctx.ellipse(px, py, 2.8+(i%4), 1.5, 0.2, 0, 6.28); ctx.fill();
   }
   ctx.restore();
+
+  // تابلوهای سازنده در امتداد جاده
+  const signSpan = 760;
+  const signOff = G.worldX % signSpan;
+  for(let i=0; i<2; i++){
+    const sx = i*signSpan - signOff + 280;
+    if(sx > -80 && sx < VW+80){
+      drawCreatorSign(sx, GROUND_Y - 2, 0.85);
+    }
+  }
 
   const hz = ctx.createLinearGradient(0,GROUND_Y-85,0,GROUND_Y+10);
   hz.addColorStop(0,'rgba(255,210,140,0)');
@@ -1002,7 +1203,92 @@ function drawItem(it){
     });
   }
   ctx.restore();
-}function drawPlayer(){
+}
+
+function drawEnemy(e){
+  if(e.dead) return;
+  const x = e.x;
+  const y = GROUND_Y;
+  const bob = Math.sin(G.t*10 + e.bob)*3;
+  ctx.save();
+
+  // سایه دشمن
+  ctx.fillStyle='rgba(0,0,0,0.28)';
+  ctx.beginPath(); ctx.ellipse(x, y+4, 20, 6, 0, 0, 6.28); ctx.fill();
+
+  const dark = col([54,24,32],[26,14,22]);
+  const armor = col([92,64,74],[44,34,48]);
+  const skinD = col([176,126,96],[84,64,68]);
+  const redGlow = '#ff5a5a';
+
+  // پاها
+  ctx.strokeStyle = dark; ctx.lineWidth = 7; ctx.lineCap='round';
+  const step = Math.sin(G.t*12 + e.bob)*8;
+  ctx.beginPath(); ctx.moveTo(x-4, y-24+bob); ctx.lineTo(x-5-step, y-2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x+4, y-24+bob); ctx.lineTo(x+5+step, y-2); ctx.stroke();
+
+  // بدن / زره
+  ctx.fillStyle = armor;
+  ctx.beginPath();
+  ctx.moveTo(x-12, y-48+bob);
+  ctx.lineTo(x+12, y-48+bob);
+  ctx.lineTo(x+10, y-20+bob);
+  ctx.lineTo(x-10, y-20+bob);
+  ctx.closePath(); ctx.fill();
+
+  // سر و کلاه‌خود دشمن
+  ctx.fillStyle = skinD;
+  ctx.beginPath(); ctx.arc(x, y-56+bob, 9, 0, 6.28); ctx.fill();
+  ctx.fillStyle = dark;
+  ctx.beginPath(); ctx.arc(x, y-59+bob, 9.6, Math.PI, 0); ctx.fill();
+  // چشم‌های قرمز
+  ctx.fillStyle = redGlow;
+  ctx.beginPath(); ctx.arc(x-3.2, y-56+bob, 1.6, 0, 6.28); ctx.fill();
+  ctx.beginPath(); ctx.arc(x+3.2, y-56+bob, 1.6, 0, 6.28); ctx.fill();
+
+  // نیزه / شمشیر دشمن
+  ctx.strokeStyle = col([130,104,70],[44,38,48]); ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x-16, y-58+bob); ctx.lineTo(x-32, y-28+bob); ctx.stroke();
+  ctx.fillStyle = '#c8d2e0';
+  ctx.beginPath(); ctx.moveTo(x-33, y-26+bob); ctx.lineTo(x-28, y-22+bob); ctx.lineTo(x-36, y-20+bob); ctx.closePath(); ctx.fill();
+
+  // هاله خطر
+  if(e.x < playerX() + 160){
+    ctx.globalAlpha = 0.45 + 0.3*Math.sin(G.t*10);
+    ctx.strokeStyle = redGlow; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y-34+bob, 26, 0, 6.28); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+  ctx.restore();
+}
+
+function drawSlashArc(){
+  if(G.slashT <= 0) return;
+  const p = G.slashT / 0.28;
+  const px = playerX() + 16;
+  const py = GROUND_Y - G.jumpY - 8;
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  ctx.globalAlpha = clamp(p, 0, 1);
+  const r = 68 + (1-p)*28;
+  const grd = ctx.createRadialGradient(px+12, py-26, 8, px+12, py-26, r);
+  grd.addColorStop(0, 'rgba(255,255,230,0.95)');
+  grd.addColorStop(0.45, 'rgba(255,214,100,0.75)');
+  grd.addColorStop(1, 'rgba(255,180,50,0)');
+  ctx.strokeStyle = grd;
+  ctx.lineWidth = 14 * p + 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.arc(px, py-26, r*0.78, -0.95, 0.35);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(190,245,255,0.9)';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(px, py-26, r*0.7, -0.85, 0.25);
+  ctx.stroke();
+  ctx.restore();
+ }function drawPlayer(){
   const x=playerX(), feetY=GROUND_Y-G.jumpY+4;
   const walk=G.t*13;
   const swing=G.onGround ? Math.sin(walk) : 0.45;
@@ -1013,7 +1299,6 @@ function drawItem(it){
   ctx.fillStyle='rgba(0,0,0,0.3)';
   ctx.beginPath(); ctx.ellipse(x,GROUND_Y+6,22*shS,7*shS,0,0,6.28); ctx.fill();
 
-  // FIXED: proper raw array mixing (no nested C() string inside mix)
   const robe    = col([248,242,230],[156,158,188]);
   const robeSh  = col([208,198,180],[118,120,150]);
   const skin    = col([228,182,144],[126,106,118]);
@@ -1025,7 +1310,7 @@ function drawItem(it){
 
   ctx.lineCap='round'; ctx.lineJoin='round';
 
-  // legs
+  // پاها
   const legSw=swing*12;
   ctx.strokeStyle=robeSh; ctx.lineWidth=8.5;
   ctx.beginPath(); ctx.moveTo(x-4,feetY-26); ctx.lineTo(x-4-legSw,feetY-3); ctx.stroke();
@@ -1034,7 +1319,7 @@ function drawItem(it){
   ctx.beginPath(); ctx.ellipse(x-4-legSw,feetY-1,6.4,3.6,0,0,6.28); ctx.fill();
   ctx.beginPath(); ctx.ellipse(x+5+legSw,feetY-1,6.4,3.6,0,0,6.28); ctx.fill();
 
-  // flowing aba
+  // عبا
   const billow = Math.sin(G.t*10)*2.5 + airT*6;
   const rg=ctx.createLinearGradient(x-16,feetY-56,x+16,feetY-16);
   rg.addColorStop(0, col([252,247,236],[168,170,200]));
@@ -1052,11 +1337,11 @@ function drawItem(it){
   ctx.beginPath(); ctx.moveTo(x-4,feetY-50); ctx.quadraticCurveTo(x-7,feetY-34,x-5,feetY-20); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(x+5,feetY-50); ctx.quadraticCurveTo(x+8,feetY-34,x+6,feetY-20); ctx.stroke();
 
-  // green sash
+  // شال سبز کمر
   ctx.strokeStyle=sash; ctx.lineWidth=4.6;
   ctx.beginPath(); ctx.moveTo(x-11,feetY-40); ctx.quadraticCurveTo(x,feetY-36,x+11,feetY-40); ctx.stroke();
 
-  // arms
+  // دست‌ها
   const armSw=swing*10;
   ctx.strokeStyle=robe; ctx.lineWidth=7.5;
   ctx.beginPath(); ctx.moveTo(x-10,feetY-50); ctx.lineTo(x-13+armSw,feetY-31); ctx.stroke();
@@ -1065,44 +1350,84 @@ function drawItem(it){
   ctx.beginPath(); ctx.arc(x-13+armSw,feetY-29,3.8,0,6.28); ctx.fill();
   ctx.beginPath(); ctx.arc(x+13-armSw,feetY-29,3.8,0,6.28); ctx.fill();
 
-  // head & face
+  // سر و صورت
   ctx.fillStyle=skin;
   ctx.beginPath(); ctx.arc(x,feetY-64,10,0,6.28); ctx.fill();
   ctx.fillStyle='rgba(42,28,22,0.72)';
   ctx.beginPath(); ctx.arc(x+3.5,feetY-63,1.4,0,6.28); ctx.fill();
   ctx.beginPath(); ctx.arc(x-3.2,feetY-63,1.4,0,6.28); ctx.fill();
-  // beard
+  // ریش
   ctx.fillStyle=beard;
   ctx.beginPath(); ctx.arc(x,feetY-58,6.6,0.18,Math.PI-0.18); ctx.fill();
 
-  // white turban
+  // عمامه سفید
   ctx.fillStyle=turban;
   ctx.beginPath(); ctx.ellipse(x,feetY-70,11.5,8.5,0,0,6.28); ctx.fill();
   ctx.strokeStyle='rgba(140,130,118,0.42)'; ctx.lineWidth=1.6;
   ctx.beginPath(); ctx.arc(x,feetY-69,9.5,0.4,2.4); ctx.stroke();
   ctx.beginPath(); ctx.arc(x-1,feetY-72,8,3.3,5.2); ctx.stroke();
 
-  // red headband hint
+  // پیشانی‌بند قرمز
   ctx.strokeStyle=band; ctx.lineWidth=2.4;
   ctx.beginPath(); ctx.moveTo(x-10,feetY-66); ctx.lineTo(x+10,feetY-66); ctx.stroke();
 
-  // tall green flag in hand
-  const fpx=x+16-armSw, fpy=feetY-31;
-  ctx.strokeStyle=col([128,100,66],[38,36,48]); ctx.lineWidth=2.8;
-  ctx.beginPath(); ctx.moveTo(fpx,fpy+8); ctx.lineTo(fpx+2,fpy-56); ctx.stroke();
-  const fw=Math.sin(G.t*5.2)*3.2;
-  const fg=ctx.createLinearGradient(fpx+2,fpy-56,fpx+30,fpy-32);
-  fg.addColorStop(0,col([38,154,84],[16,62,38]));
-  fg.addColorStop(1,col([22,108,56],[10,42,26]));
-  ctx.fillStyle=fg;
+  // پرچم سبز روی کوله/پشت زائر
+  const flagX = x - 14;
+  ctx.strokeStyle=col([118,92,58],[36,34,46]); ctx.lineWidth=2.2;
+  ctx.beginPath(); ctx.moveTo(flagX, feetY-34); ctx.lineTo(flagX-2, feetY-88); ctx.stroke();
+  const bw = Math.sin(G.t*4.5)*2;
+  ctx.fillStyle=col([34,146,78],[14,58,36]);
   ctx.beginPath();
-  ctx.moveTo(fpx+2,fpy-56);
-  ctx.quadraticCurveTo(fpx+15,fpy-51+fw, fpx+29,fpy-46+fw*0.6);
-  ctx.lineTo(fpx+29,fpy-32+fw*0.6);
-  ctx.quadraticCurveTo(fpx+15,fpy-37+fw, fpx+2,fpy-42);
+  ctx.moveTo(flagX-2, feetY-88);
+  ctx.quadraticCurveTo(flagX-12, feetY-84+bw, flagX-22, feetY-80+bw*0.5);
+  ctx.lineTo(flagX-22, feetY-68+bw*0.5);
+  ctx.quadraticCurveTo(flagX-12, feetY-72+bw, flagX-2, feetY-76);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle=col([244,208,120],[96,88,68]);
-  ctx.beginPath(); ctx.arc(fpx+2,fpy-58,3.2,0,6.28); ctx.fill();
+
+  // شمشیر ذوالفقار پس از شروع نبرد (یا هنگام ضربه)
+  const showSword = (G.progress >= COMBAT_PROGRESS - 0.01) || G.slashT > 0;
+  const fpx=x+16-armSw, fpy=feetY-31;
+  if(showSword){
+    const slP = G.slashT > 0 ? G.slashT / 0.28 : 0;
+    const swingAngle = -0.55 + (1 - slP) * 1.85;
+    ctx.save();
+    ctx.translate(fpx, fpy);
+    ctx.rotate(swingAngle);
+
+    // دسته شمشیر
+    ctx.strokeStyle = col([138,96,44],[54,40,34]); ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(0, 8); ctx.lineTo(0, -6); ctx.stroke();
+    // قبضه و نگین طلایی
+    ctx.fillStyle = col([246,204,96],[124,102,60]);
+    ctx.beginPath(); ctx.roundRect(-5, 0, 10, 5, 2); ctx.fill();
+    // تیغه ذوالفقار (خمیده و درخشان)
+    const bladeG = ctx.createLinearGradient(-4, -6, 6, -64);
+    bladeG.addColorStop(0, col([236,242,250],[150,160,180]));
+    bladeG.addColorStop(0.5, col([255,250,220],[160,154,126]));
+    bladeG.addColorStop(1, col([255,214,102],[140,116,64]));
+    ctx.fillStyle = bladeG;
+    ctx.beginPath();
+    ctx.moveTo(-4.5, -6);
+    ctx.quadraticCurveTo(-6, -36, 4, -62);
+    ctx.quadraticCurveTo(11, -44, 5.5, -6);
+    ctx.closePath(); ctx.fill();
+    // درخشش تیغه
+    ctx.strokeStyle = 'rgba(255,255,240,0.8)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-1, -10); ctx.quadraticCurveTo(-1, -36, 4.5, -58); ctx.stroke();
+    ctx.restore();
+  }else{
+    // پیش از ۱۲ کیلومتر پرچم کوچک در دست
+    ctx.strokeStyle=col([128,100,66],[38,36,48]); ctx.lineWidth=2.6;
+    ctx.beginPath(); ctx.moveTo(fpx,fpy+8); ctx.lineTo(fpx+2,fpy-52); ctx.stroke();
+    const fw=Math.sin(G.t*5.2)*3;
+    ctx.fillStyle=col([38,154,84],[16,62,38]);
+    ctx.beginPath();
+    ctx.moveTo(fpx+2,fpy-52);
+    ctx.quadraticCurveTo(fpx+14,fpy-47+fw, fpx+26,fpy-42+fw*0.6);
+    ctx.lineTo(fpx+26,fpy-30+fw*0.6);
+    ctx.quadraticCurveTo(fpx+14,fpy-35+fw, fpx+2,fpy-40);
+    ctx.closePath(); ctx.fill();
+  }
 
   ctx.restore();
 }
@@ -1153,7 +1478,7 @@ function drawParticles(){
     ctx.shadowBlur=0;
   }
   ctx.restore();
-}function spawnObstacle(){
+ }function spawnObstacle(){
   const type=pick(['rock','rock','barrel','bush','bush']);
   let w,h;
   if(type==='rock'){ w=rand(32,44); h=rand(26,36); }
@@ -1165,6 +1490,14 @@ function spawnItem(){
   const high=Math.random()<0.36;
   const type=Math.random()<0.66 ? 'water' : 'dates';
   G.items.push({ x:VW+80, y:high?GROUND_Y-126:GROUND_Y-52, type, taken:false, bob:rand(0,6.28) });
+}
+function spawnEnemy(){
+  G.enemies.push({
+    x: VW + 95,
+    extraSpeed: rand(45, 95),
+    bob: rand(0, 6.28),
+    dead: false
+  });
 }
 function spawnBg(initial){
   const r=Math.random();
@@ -1186,9 +1519,53 @@ function spawnMawkib(){
     baseY: GROUND_Y - 12, color:'green', triggered:false, seed:rand(0,100)
   });
 }
+
+function doSlash(){
+  if(G.state !== 'playing') return;
+  if(G.slashCD > 0) return;
+  G.slashT = 0.28;
+  G.slashCD = 0.24;
+  beep(310, 0.08, 'sawtooth', 0.045);
+  setTimeout(()=>beep(860, 0.1, 'triangle', 0.045), 35);
+
+  const px = playerX();
+  let hitAny = false;
+  for(const e of G.enemies){
+    if(e.dead) continue;
+    if(e.x > px - 40 && e.x < px + 145){
+      e.dead = true;
+      hitAny = true;
+      G.enemiesDefeated++;
+      G.score += 65;
+      G.energy = Math.min(100, G.energy + 6);
+      addFloatText(e.x, GROUND_Y - 86, '+۶۵ ⚔️', '#ffd166');
+      G.shake = Math.max(G.shake, 0.45);
+      G.flash = Math.max(G.flash, 0.35);
+      G.flashColor = '255,214,110';
+      for(let k=0;k<14;k++){
+        G.sparks.push({
+          x:e.x, y:GROUND_Y-34+rand(-18,18),
+          vx:rand(-160,60), vy:rand(-150,-10),
+          life:0.55, maxLife:0.55, r:rand(2,4.2),
+          c: pick(['#ffe08a','#ff9f68','#ffffff','#8ee6ff'])
+        });
+      }
+    }
+  }
+  if(hitAny) chime();
+}
+
 function doJump(){
   if(G.state==='menu'){ startGame(); return; }
   if(G.state!=='playing') return;
+  // اگر دشمن نزدیک است، لمس صفحه هم پرش و هم ضربه شمشیر می‌زند تا بازی اذیت نکند
+  const px = playerX();
+  let enemyNear = false;
+  for(const e of G.enemies){
+    if(!e.dead && e.x > px - 20 && e.x < px + 150){ enemyNear = true; break; }
+  }
+  if(enemyNear) doSlash();
+
   if(G.onGround){
     G.jumpV=760; G.onGround=false;
     beep(540,0.11,'sine',0.05);
@@ -1201,17 +1578,20 @@ function doJump(){
     }
   }
 }
+
 function update(dt){
   G.t+=dt;
   if(G.shake>0) G.shake=Math.max(0,G.shake-dt*4.6);
   if(G.flash>0) G.flash=Math.max(0,G.flash-dt*2.7);
   if(G.comboT>0){ G.comboT-=dt; if(G.comboT<=0) G.combo=0; }
+  if(G.slashT>0) G.slashT=Math.max(0,G.slashT-dt);
+  if(G.slashCD>0) G.slashCD=Math.max(0,G.slashCD-dt);
   if(G.state!=='playing') G.worldX+=VW*0.14*dt;
 
   for(let i=G.bgs.length-1;i>=0;i--){
     const b=G.bgs[i];
     b.x -= G.speed*b.parallax*dt*(G.state==='playing'?1:0.34);
-    if(b.x<-360) G.bgs.splice(i,1);
+    if(b.x<-380) G.bgs.splice(i,1);
   }
 
   if(G.state!=='playing'){
@@ -1228,15 +1608,39 @@ function update(dt){
 
   G.playTime += dt;
   const baseSpeed=VW*0.42;
-  G.speed=baseSpeed*(1+G.progress*0.25);
+  G.speed=baseSpeed*(1+G.progress*0.24);
   G.worldX+=G.speed*dt;
-  G.progress+=dt*0.011;
+  G.progress+=dt*0.0095;
+
+  // رویداد کیلومتر ۵: حرم امام علی (ع)
+  if(!G.aliPassed && G.progress >= ALI_PROGRESS){
+    G.aliPassed = true;
+    G.energy = Math.min(100, G.energy + 25);
+    G.score += 150;
+    G.flash = 0.85; G.flashColor = '255,224,130';
+    addFloatText(playerX()+78, GROUND_Y-130, 'یا علی (ع) 🕌', '#ffe896');
+    showToast('🕌 حرم امام علی (ع) — کیلومتر ۵ | ساخته امیرسام آجورلو', '#ffd98a');
+    chime();
+  }
+
+  // شروع نبرد پس از چند کیلومتر (۱۲ کیلومتر)
+  if(G.progress >= COMBAT_PROGRESS){
+    G.combatStarted = true;
+    if(!G.combatToastShown){
+      G.combatToastShown = true;
+      showToast('⚔️ دشمنان حمله کردند! با شمشیر بزن', '#ff9f68');
+      beep(240, 0.18, 'sawtooth', 0.05);
+    }
+    document.getElementById('slashBtn').classList.add('pulse');
+  } else {
+    document.getElementById('slashBtn').classList.remove('pulse');
+  }
 
   while(G.mawkibIdx<G.mawkibPoints.length && G.progress>=G.mawkibPoints[G.mawkibIdx]){
     spawnMawkib(); G.mawkibIdx++;
   }
 
-  G.energy-=dt*0.96;
+  G.energy-=dt*0.92;
   if(G.energy<=0){ G.energy=0; updateHUD(); endGame(false); return; }
 
   if(!G.onGround){
@@ -1264,231 +1668,4 @@ function update(dt){
     G.dustT=0.075;
     G.particles.push({
       x:playerX()-12, y:GROUND_Y-2,
-      vx:-rand(30,80), vy:-rand(8,34),
-      life:0.55, maxLife:0.55, r:rand(1.4,3.2)
-    });
-  }
-
-  G.spawnObsT-=dt;
-  if(G.spawnObsT<=0){
-    spawnObstacle();
-    const base=1.58-G.progress*0.42;
-    G.spawnObsT=rand(base*0.86, base*1.42);
-  }
-
-  G.spawnItemT-=dt;
-  if(G.spawnItemT<=0){ spawnItem(); G.spawnItemT=rand(0.95,2.0); }
-
-  G.spawnBgT-=dt;
-  if(G.spawnBgT<=0){ spawnBg(false); G.spawnBgT=rand(0.5,1.4); }
-
-  for(let i=G.obstacles.length-1;i>=0;i--){
-    G.obstacles[i].x-=G.speed*dt;
-    if(G.obstacles[i].x<-100) G.obstacles.splice(i,1);
-  }
-  for(let i=G.items.length-1;i>=0;i--){
-    G.items[i].x-=G.speed*dt;
-    if(G.items[i].x<-80) G.items.splice(i,1);
-  }
-
-  const px=playerX(), pBot=GROUND_Y-G.jumpY+4, pTop=pBot-PLAYER_H;
-
-  for(let i=0;i<G.obstacles.length;i++){
-    const o=G.obstacles[i]; if(o.hit) continue;
-    const oL=o.x-o.w/2, oR=o.x+o.w/2, oT=GROUND_Y-o.h;
-    if(px+PLAYER_HW>oL && px-PLAYER_HW<oR && pBot>oT+3 && pTop<GROUND_Y){
-      o.hit=true; G.obstaclesHit++; G.energy-=17; G.score=Math.max(0,G.score-25); G.combo=0;
-      G.shake=1; G.flash=1; G.flashColor='255,90,90';
-      addFloatText(o.x, oT-10, 'آخ!', '#ff8a8a');
-      beep(150,0.22,'sawtooth',0.065);
-      for(let k=0;k<12;k++){
-        G.sparks.push({
-          x:o.x, y:GROUND_Y-o.h*0.5,
-          vx:rand(-150,150), vy:rand(-160,-20),
-          life:0.55, maxLife:0.55, r:rand(2,4.2), c:'#ff9f68'
-        });
-      }
-      if(G.energy<=0){ G.energy=0; updateHUD(); endGame(false); return; }
-    }
-  }
-
-  for(let i=0;i<G.items.length;i++){
-    const it=G.items[i]; if(it.taken) continue;
-    const dx=it.x-px, dy=it.y-(pBot-PLAYER_H*0.55);
-    if(dx*dx+dy*dy<42*42){
-      it.taken=true;
-      G.combo=Math.min(5,G.combo+1); G.comboT=3.6;
-      if(G.combo>G.maxCombo) G.maxCombo=G.combo;
-      const mult=1+(G.combo-1)*0.2;
-      if(it.type==='water'){
-        G.waterCount++;
-        G.energy=Math.min(100,G.energy+20); G.score+=Math.round(14*mult);
-        addFloatText(it.x,it.y-12,'+۲۰ 💧','#8ee6ff');
-        beep(880,0.1,'sine',0.05); setTimeout(()=>beep(1180,0.1,'sine',0.04),60);
-        G.flash=0.5; G.flashColor='120,210,255';
-        for(let k=0;k<10;k++) G.sparks.push({ x:it.x, y:it.y, vx:rand(-90,90), vy:rand(-110,-20), life:0.55, maxLife:0.55, r:rand(1.8,3.2), c:'#8ee6ff' });
-      }else{
-        G.datesCount++;
-        G.energy=Math.min(100,G.energy+14); G.score+=Math.round(22*mult);
-        addFloatText(it.x,it.y-12,'+۲۲ ✨','#ffd166');
-        beep(760,0.1,'triangle',0.05); setTimeout(()=>beep(1020,0.1,'triangle',0.04),60);
-        G.flash=0.5; G.flashColor='255,200,120';
-        for(let k=0;k<10;k++) G.sparks.push({ x:it.x, y:it.y, vx:rand(-90,90), vy:rand(-110,-20), life:0.55, maxLife:0.55, r:rand(1.8,3.2), c:'#ffd166' });
-      }
-    }
-  }
-
-  for(const b of G.bgs){
-    if(b.type==='mawkib' && !b.triggered && b.x < px){
-      b.triggered=true;
-      G.mawkibsVisited++;
-      G.energy=Math.min(100,G.energy+18); G.score+=180;
-      addFloatText(b.x, b.baseY-115, '+۱۸۰ ⛺', '#8ef0b0');
-      showToast('⛺ موکب امام حسین (ع) — خوش آمدید', '#8ef0b0');
-      chime(); G.flash=0.7; G.flashColor='140,255,180';
-    }
-  }
-
-  updateParticles(dt);
-
-  if(G.progress>=1){
-    G.progress=1; G.score+=500; updateHUD(); endGame(true); return;
-  }
-  updateHUD();
-}
-
-const elProgFill=document.getElementById('progFill');
-const elProgMarker=document.getElementById('progMarker');
-const elKm=document.getElementById('kmLabel');
-const elEnergy=document.getElementById('energyFill');
-const elScore=document.getElementById('scoreVal');
-
-function updateHUD(){
-  G.hudT++;
-  const pct=clamp(G.progress,0,1)*100;
-  elProgFill.style.width=pct+'%';
-  elProgMarker.style.right=pct+'%';
-  if(G.hudT%3===0){
-    elKm.textContent=faNum(clamp(G.progress,0,1)*80,1)+' کیلومتر';
-    elScore.textContent=faNum(Math.max(0,Math.round(G.score)));
-  }
-  const e=clamp(G.energy,0,100);
-  elEnergy.style.width=e+'%';
-  if(e<30) elEnergy.classList.add('low'); else elEnergy.classList.remove('low');
-}
-
-function drawVignette(){
-  const g=ctx.createRadialGradient(VW/2,VH*0.46,VH*0.3,VW/2,VH*0.5,VH*0.96);
-  g.addColorStop(0,'rgba(0,0,0,0)');
-  g.addColorStop(1,`rgba(0,0,0,${0.34+NIGHT*0.22})`);
-  ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
-}
-
-function render(){
-  const hour=(6+G.progress*48)%24;
-  NIGHT=nightFactor(hour);
-  ctx.save();
-  if(G.shake>0){ const s=G.shake*7.5; ctx.translate(rand(-s,s),rand(-s,s)); }
-  drawAtmosphere(hour);
-  drawHorizonLandmarks();
-  drawDuneLayer(GROUND_Y-104, 34, 0.0052, 0.00055, mix([126,106,134],[22,28,58],NIGHT), mix([162,130,112],[28,34,66],NIGHT), mix([224,188,150],[72,78,116],NIGHT));
-  drawDuneLayer(GROUND_Y-50, 22, 0.0092, 0.00105, mix([174,144,108],[30,34,62],NIGHT), mix([136,108,78],[24,28,50],NIGHT), mix([246,208,164],[84,86,122],NIGHT));
-  drawGround();
-  drawSunGodRays(hour);
-
-  const sorted=G.bgs.slice().sort((a,b)=>a.parallax-b.parallax);
-  for(const b of sorted){
-    if(b.type==='palm') drawPalm(b.x,b.baseY,b.scale);
-    else if(b.type==='flag') drawFlag(b.x,b.baseY,b.scale,b.color);
-    else if(b.type==='tent') drawTent(b.x,b.baseY,b.scale);
-    else if(b.type==='mawkib') drawMawkib(b.x,b.baseY,b.scale);
-  }
-  for(const it of G.items) if(!it.taken) drawItem(it);
-  for(const o of G.obstacles) drawObstacle(o);
-  if(G.state!=='menu') drawPlayer();
-  drawParticles();
-  ctx.restore();
-  drawVignette();
-  if(G.flash>0){
-    ctx.fillStyle=`rgba(${G.flashColor},${G.flash*0.22})`;
-    ctx.fillRect(0,0,VW,VH);
-  }
-}
-
-// Input handling with keyboard/input fixes
-window.addEventListener('keydown', e=>{
-  const ae = document.activeElement;
-  if(ae && ae.tagName === 'INPUT'){
-    if(e.key === 'Enter' || e.keyCode === 13){
-      e.preventDefault();
-      startGame();
-    }
-    return;
-  }
-  if(e.code==='Space'||e.code==='ArrowUp'||e.code==='Enter'){
-    e.preventDefault();
-    doJump();
-  }
-});
-
-canvas.addEventListener('pointerdown', e=>{
-  e.preventDefault();
-  closeKeyboard();
-  doJump();
-}, {passive:false});
-
-document.getElementById('playerName').addEventListener('keydown', e=>{
-  if(e.key === 'Enter' || e.keyCode === 13){
-    e.preventDefault();
-    startGame();
-  }
-});
-
-document.getElementById('startBtn').addEventListener('pointerdown', e=>{
-  e.stopPropagation(); e.preventDefault();
-  startGame();
-});
-document.getElementById('startBtn').addEventListener('click', e=>{
-  e.stopPropagation(); e.preventDefault();
-  if(G.state==='menu') startGame();
-});
-
-document.getElementById('restartBtn').addEventListener('pointerdown', e=>{
-  e.stopPropagation(); e.preventDefault();
-  closeKeyboard();
-  document.getElementById('overlayEnd').classList.remove('active');
-  document.getElementById('hud').classList.add('hidden');
-  const inp = document.getElementById('playerName');
-  inp.value = G.playerName || '';
-  G.state='menu';
-  document.getElementById('overlayStart').classList.add('active');
-});
-
-document.getElementById('saveFolderBtn').addEventListener('pointerdown', async e=>{
-  e.stopPropagation(); e.preventDefault();
-  await saveRunReport('folder');
-});
-document.getElementById('saveQuickBtn').addEventListener('pointerdown', async e=>{
-  e.stopPropagation(); e.preventDefault();
-  await saveRunReport('download');
-});
-
-let lastTs=0;
-function loop(ts){
-  if(!lastTs) lastTs=ts;
-  let dt=(ts-lastTs)/1000; lastTs=ts;
-  if(dt>0.05) dt=0.05;
-  update(dt);
-  render();
-  requestAnimationFrame(loop);
-}
-
-resize();
-document.getElementById('bestVal').textContent=faNum(G.sessionBest);
-document.getElementById('bestVal2').textContent=faNum(G.sessionBest);
-for(let i=0;i<5;i++) spawnBg(true);
-requestAnimationFrame(loop);
-})();
-</script>
-</body>
-</html>
+      vx:-rand(30,80), vy:-rand(8,
