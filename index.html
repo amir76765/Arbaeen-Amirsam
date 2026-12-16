@@ -9,133 +9,66 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;700;900&display=swap" rel="stylesheet">
 <style>
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;overflow:hidden;background:#03040a}
+  html,body{height:100%;overflow:hidden;background:#87b8e8}
   body{font-family:'Vazirmatn',Tahoma,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
   #app{position:fixed;inset:0;overflow:hidden}
   canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-
-  #hud{position:absolute;inset:0;pointer-events:none;padding:12px 14px;display:flex;flex-direction:column;gap:8px;
-       opacity:1;transition:opacity .4s ease;z-index:5}
+  #hud{position:absolute;inset:0;pointer-events:none;padding:12px 14px;display:flex;flex-direction:column;gap:8px;opacity:1;transition:opacity .4s ease;z-index:5}
   #hud.hidden{opacity:0}
-  .progress-box{background:linear-gradient(135deg,rgba(12,18,36,.68),rgba(6,10,22,.58));
-    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-    border:1px solid rgba(255,220,150,.24);border-radius:20px;padding:10px 16px 8px;
-    box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
-  .progress-track{position:relative;height:9px;border-radius:99px;background:rgba(255,255,255,.12);
-    box-shadow:inset 0 1px 4px rgba(0,0,0,.6);margin-bottom:8px}
-  .progress-fill{position:absolute;top:0;bottom:0;right:0;width:0%;border-radius:99px;
-    background:linear-gradient(270deg,#7ee8a2,#ffd166,#d98a2b);
-    box-shadow:0 0 16px rgba(255,209,102,.85);transition:width .12s linear}
-  .progress-marker{position:absolute;top:50%;right:0%;width:17px;height:17px;margin-right:-8.5px;margin-top:-8.5px;
-    border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd97a 55%,#d9781c);
-    box-shadow:0 0 14px rgba(255,209,122,.95),0 2px 6px rgba(0,0,0,.5);transition:right .12s linear}
-  .progress-labels{display:flex;justify-content:space-between;align-items:center;
-    font-size:12px;font-weight:700;color:rgba(255,255,255,.78)}
+  .progress-box{background:linear-gradient(135deg,rgba(12,18,36,.68),rgba(6,10,22,.58));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,220,150,.24);border-radius:20px;padding:10px 16px 8px;box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+  .progress-track{position:relative;height:9px;border-radius:99px;background:rgba(255,255,255,.12);box-shadow:inset 0 1px 4px rgba(0,0,0,.6);margin-bottom:8px}
+  .progress-fill{position:absolute;top:0;bottom:0;right:0;width:0%;border-radius:99px;background:linear-gradient(270deg,#7ee8a2,#ffd166,#d98a2b);box-shadow:0 0 16px rgba(255,209,102,.85);transition:width .12s linear}
+  .progress-marker{position:absolute;top:50%;right:0%;width:17px;height:17px;margin-right:-8.5px;margin-top:-8.5px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffd97a 55%,#d9781c);box-shadow:0 0 14px rgba(255,209,122,.95),0 2px 6px rgba(0,0,0,.5);transition:right .12s linear}
+  .progress-labels{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:rgba(255,255,255,.78)}
   #kmLabel{color:#ffd98a;text-shadow:0 0 10px rgba(255,200,90,.5)}
-  .hud-credit{font-size:11px;font-weight:700;color:rgba(255,220,150,.82);
-    text-shadow:0 1px 6px rgba(0,0,0,.6);align-self:flex-start;
-    background:rgba(8,12,26,.38);padding:3px 10px;border-radius:99px;
-    border:1px solid rgba(255,220,150,.18);backdrop-filter:blur(8px)}
+  .hud-credit{font-size:11px;font-weight:700;color:rgba(255,220,150,.92);text-shadow:0 1px 6px rgba(0,0,0,.6);align-self:flex-start;background:rgba(8,12,26,.45);padding:3px 10px;border-radius:99px;border:1px solid rgba(255,220,150,.18);backdrop-filter:blur(8px)}
   .stats-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-  .stat{display:flex;align-items:center;gap:9px;
-    background:linear-gradient(135deg,rgba(12,18,36,.68),rgba(6,10,22,.58));
-    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-    border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:8px 14px;
-    box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1)}
+  .stat{display:flex;align-items:center;gap:9px;background:linear-gradient(135deg,rgba(12,18,36,.68),rgba(6,10,22,.58));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:8px 14px;box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1)}
   .stat-icon{font-size:17px;line-height:1;filter:drop-shadow(0 0 8px rgba(120,220,255,.6))}
-  .energy-bar{width:110px;height:11px;border-radius:99px;background:rgba(255,255,255,.12);
-    overflow:hidden;box-shadow:inset 0 1px 4px rgba(0,0,0,.6)}
-  .energy-fill{height:100%;width:100%;border-radius:99px;
-    background:linear-gradient(90deg,#29b6f6,#7ee8fa,#c6f8ff);
-    box-shadow:0 0 14px rgba(120,220,255,.8);transition:width .18s ease, background .3s ease}
+  .energy-bar{width:110px;height:11px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;box-shadow:inset 0 1px 4px rgba(0,0,0,.6)}
+  .energy-fill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#29b6f6,#7ee8fa,#c6f8ff);box-shadow:0 0 14px rgba(120,220,255,.8);transition:width .18s ease, background .3s ease}
   .energy-fill.low{background:linear-gradient(90deg,#ff4757,#ff8a5c);box-shadow:0 0 14px rgba(255,90,90,.85)}
-  .score-val{font-weight:900;font-size:16px;color:#ffd98a;min-width:38px;text-align:center;
-    text-shadow:0 0 12px rgba(255,200,90,.55)}
-
+  .score-val{font-weight:900;font-size:16px;color:#ffd98a;min-width:38px;text-align:center;text-shadow:0 0 12px rgba(255,200,90,.55)}
   #ctrlPad{position:absolute;inset:0;pointer-events:none;z-index:6;display:none}
   #ctrlPad.active{display:block}
-  .ctrl-btn{position:absolute;bottom:22px;pointer-events:auto;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;gap:6px;
-    font-family:inherit;font-weight:900;color:#fff;border:1px solid rgba(255,220,150,.35);
-    border-radius:99px;padding:12px 20px;font-size:15px;
-    background:linear-gradient(135deg,rgba(18,26,48,.78),rgba(8,12,24,.7));
-    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
-    box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15);
-    transition:transform .12s ease, box-shadow .2s ease;
-    -webkit-user-select:none;user-select:none}
+  .ctrl-btn{position:absolute;bottom:22px;pointer-events:auto;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;font-weight:900;color:#fff;border:1px solid rgba(255,220,150,.35);border-radius:99px;padding:12px 20px;font-size:15px;background:linear-gradient(135deg,rgba(18,26,48,.82),rgba(8,12,24,.75));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15);transition:transform .12s ease, box-shadow .2s ease;-webkit-user-select:none;user-select:none}
   .ctrl-btn:active{transform:scale(.92)}
   #jumpBtn{left:18px}
-  #slashBtn{right:18px;border-color:rgba(255,200,90,.6);
-    background:linear-gradient(135deg,rgba(92,56,14,.82),rgba(40,24,8,.8))}
-  #slashBtn.pulse{box-shadow:0 0 26px rgba(255,190,70,.85),0 10px 26px rgba(0,0,0,.5)}
-
-  #toast{position:absolute;top:23%;left:50%;transform:translate(-50%,-12px) scale(.9);
-    font-size:16px;font-weight:900;padding:11px 22px;border-radius:99px;
-    background:linear-gradient(135deg,rgba(18,26,48,.92),rgba(10,14,28,.9));
-    border:1px solid rgba(255,214,130,.45);
-    box-shadow:0 12px 38px rgba(0,0,0,.6),0 0 30px rgba(255,200,110,.22);
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    opacity:0;pointer-events:none;z-index:8;white-space:nowrap;max-width:92vw;
-    transition:opacity .3s ease, transform .35s cubic-bezier(.2,1.4,.4,1)}
+  #slashBtn{right:18px;border-color:rgba(255,200,90,.6);background:linear-gradient(135deg,rgba(92,56,14,.86),rgba(40,24,8,.82))}
+  #slashBtn.pulse{box-shadow:0 0 26px rgba(255,190,70,.9),0 10px 26px rgba(0,0,0,.5)}
+  #toast{position:absolute;top:23%;left:50%;transform:translate(-50%,-12px) scale(.9);font-size:16px;font-weight:900;padding:11px 22px;border-radius:99px;background:linear-gradient(135deg,rgba(18,26,48,.92),rgba(10,14,28,.9));border:1px solid rgba(255,214,130,.45);box-shadow:0 12px 38px rgba(0,0,0,.6),0 0 30px rgba(255,200,110,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;z-index:8;white-space:nowrap;max-width:92vw;transition:opacity .3s ease, transform .35s cubic-bezier(.2,1.4,.4,1)}
   #toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
-
-  .overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;
-    background:radial-gradient(circle at 50% 32%,rgba(22,30,58,.72),rgba(3,5,12,.95));
-    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    opacity:0;pointer-events:none;transition:opacity .4s ease}
+  .overlay{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 32%,rgba(22,30,58,.72),rgba(3,5,12,.95));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .4s ease}
   .overlay.active{opacity:1;pointer-events:auto}
-  .panel{width:min(530px,95vw);max-height:95vh;overflow-y:auto;
-    background:linear-gradient(160deg,rgba(26,35,64,.94),rgba(10,14,28,.97));
-    border:1px solid rgba(255,220,150,.24);border-radius:28px;padding:24px 20px 20px;text-align:center;
-    box-shadow:0 34px 90px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12);
-    position:relative;animation:panelIn .5s cubic-bezier(.16,1,.3,1) both}
+  .panel{width:min(530px,95vw);max-height:95vh;overflow-y:auto;background:linear-gradient(160deg,rgba(26,35,64,.94),rgba(10,14,28,.97));border:1px solid rgba(255,220,150,.24);border-radius:28px;padding:24px 20px 20px;text-align:center;box-shadow:0 34px 90px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12);position:relative;animation:panelIn .5s cubic-bezier(.16,1,.3,1) both}
   @keyframes panelIn{from{opacity:0;transform:translateY(24px) scale(.95)}to{opacity:1;transform:none}}
-  .panel::before{content:'';position:absolute;inset:0;border-radius:28px;pointer-events:none;
-    background:radial-gradient(ellipse at 50% 0%,rgba(255,205,120,.18),transparent 62%)}
-  .logo{font-size:46px;line-height:1;margin-bottom:6px;
-    filter:drop-shadow(0 0 28px rgba(255,200,110,.65));animation:float 3.4s ease-in-out infinite}
+  .panel::before{content:'';position:absolute;inset:0;border-radius:28px;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(255,205,120,.18),transparent 62%)}
+  .logo{font-size:46px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 0 28px rgba(255,200,110,.65));animation:float 3.4s ease-in-out infinite}
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
-  h1{font-size:clamp(24px,6.5vw,34px);font-weight:900;line-height:1.25;
-    background:linear-gradient(180deg,#fff 10%,#ffd98a 55%,#e09b3a 100%);
-    -webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
-  .creator-badge{display:inline-flex;align-items:center;gap:6px;
-    font-size:12.5px;font-weight:900;color:#1a1206;
-    background:linear-gradient(135deg,#ffe896,#f7c35c 55%,#dc942e);
-    padding:6px 16px;border-radius:99px;margin:4px 0 12px;
-    box-shadow:0 6px 18px rgba(224,155,58,.42),inset 0 1px 0 rgba(255,255,255,.75)}
+  h1{font-size:clamp(24px,6.5vw,34px);font-weight:900;line-height:1.25;background:linear-gradient(180deg,#fff 10%,#ffd98a 55%,#e09b3a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px}
+  .creator-badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:#1a1206;background:linear-gradient(135deg,#ffe896,#f7c35c 55%,#dc942e);padding:6px 16px;border-radius:99px;margin:4px 0 12px;box-shadow:0 6px 18px rgba(224,155,58,.42),inset 0 1px 0 rgba(255,255,255,.75)}
   .sub{font-size:13px;font-weight:300;color:rgba(255,255,255,.74);margin-bottom:14px;line-height:1.8}
   .name-box{text-align:right;margin-bottom:14px}
   .name-box label{display:block;font-size:13px;font-weight:700;color:#ffd98a;margin-bottom:6px}
-  #playerName{width:100%;padding:13px 15px;border-radius:15px;border:1px solid rgba(255,220,150,.35);
-    background:rgba(8,12,24,.72);color:#fff;font-family:inherit;font-size:16px;font-weight:700;
-    outline:none;box-shadow:inset 0 2px 8px rgba(0,0,0,.45);transition:border-color .2s, box-shadow .2s}
+  #playerName{width:100%;padding:13px 15px;border-radius:15px;border:1px solid rgba(255,220,150,.35);background:rgba(8,12,24,.72);color:#fff;font-family:inherit;font-size:16px;font-weight:700;outline:none;box-shadow:inset 0 2px 8px rgba(0,0,0,.45);transition:border-color .2s, box-shadow .2s}
   #playerName:focus{border-color:#ffd166;box-shadow:0 0 0 3px rgba(255,209,102,.2),inset 0 2px 8px rgba(0,0,0,.45)}
   #playerName::placeholder{color:rgba(255,255,255,.35);font-weight:400}
   .tips{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;text-align:right}
-  .tip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.055);
-    border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:9px 13px;
-    font-size:12.5px;font-weight:500;color:rgba(255,255,255,.88)}
+  .tip{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:9px 13px;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.88)}
   .tip span{font-size:17px;flex-shrink:0}
-  .btn{width:100%;padding:14px;border:none;border-radius:16px;cursor:pointer;
-    font-family:inherit;font-size:16px;font-weight:900;color:#1a1206;
-    background:linear-gradient(135deg,#ffe896,#f7c35c 45%,#dc942e);
-    box-shadow:0 12px 36px rgba(224,155,58,.45),inset 0 1px 0 rgba(255,255,255,.8);
-    transition:transform .16s ease, box-shadow .2s ease}
+  .btn{width:100%;padding:14px;border:none;border-radius:16px;cursor:pointer;font-family:inherit;font-size:16px;font-weight:900;color:#1a1206;background:linear-gradient(135deg,#ffe896,#f7c35c 45%,#dc942e);box-shadow:0 12px 36px rgba(224,155,58,.45),inset 0 1px 0 rgba(255,255,255,.8);transition:transform .16s ease, box-shadow .2s ease}
   .btn:active{transform:translateY(1px) scale(.985)}
-  .btn.secondary{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.08));
-    color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:14px;padding:12px}
+  .btn.secondary{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.08));color:#fff;border:1px solid rgba(255,255,255,.18);box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:14px;padding:12px}
   .best{margin-top:10px;font-size:11.5px;color:rgba(255,255,255,.55)}
   .best b{color:#ffd98a;font-weight:700}
   .end-icon{font-size:48px;margin-bottom:4px;line-height:1;filter:drop-shadow(0 0 28px rgba(255,200,110,.7))}
   .end-stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0 10px}
-  .end-stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
-    border-radius:13px;padding:9px 7px}
+  .end-stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:9px 7px}
   .end-stat .k{font-size:10.5px;color:rgba(255,255,255,.58);margin-bottom:3px}
   .end-stat .v{font-size:15px;font-weight:900;color:#ffd98a}
   .report-actions{display:flex;flex-direction:column;gap:7px;margin-top:8px}
   #saveStatus{font-size:12px;margin-top:7px;color:#8ef0b0;min-height:17px;font-weight:700;line-height:1.5}
-  #loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    background:#05060d;z-index:30;font-size:15px;font-weight:700;color:#ffd98a;text-align:center;padding:30px;line-height:1.8}
+  #loader{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#05060d;z-index:30;font-size:15px;font-weight:700;color:#ffd98a;text-align:center;padding:30px;line-height:1.8}
   #loader.hidden{display:none}
   .hidden{display:none!important}
   ::-webkit-scrollbar{width:0}
@@ -143,9 +76,7 @@
 </head><body>
 <div id="app">
   <canvas id="game"></canvas>
-
   <div id="loader">⏳ در حال بارگذاری موتور سه‌بعدی...<br><span style="font-size:12px;color:#999;font-weight:400">اگر بیش از ۱۵ ثانیه طول کشید، اتصال اینترنت یا فیلترشکن را بررسی کنید</span></div>
-
   <div id="hud" class="hidden">
     <div class="progress-box">
       <div class="progress-track">
@@ -170,14 +101,11 @@
       </div>
     </div>
   </div>
-
   <div id="ctrlPad">
     <button class="ctrl-btn" id="jumpBtn">⬆️ پرش</button>
     <button class="ctrl-btn" id="slashBtn">⚔️ شمشیر</button>
   </div>
-
   <div id="toast"></div>
-
   <div class="overlay active" id="overlayStart">
     <div class="panel">
       <div class="logo">🕌</div>
@@ -197,7 +125,6 @@
       <div class="best">بهترین رکورد این نشست: <b id="bestVal">۰</b></div>
     </div>
   </div>
-
   <div class="overlay" id="overlayEnd">
     <div class="panel">
       <div class="end-icon" id="endIcon">🏴</div>
@@ -255,15 +182,16 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.15;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x87b8e8, 35, 95);
+scene.background = new THREE.Color(0x87b8e8);
+scene.fog = new THREE.Fog(0xc8e0f8, 55, 175);
 
-const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 300);
-camera.position.set(0, 5, 10);
-camera.lookAt(0, 1.3, 0);
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 350);
+camera.position.set(0, 4.5, 9);
+camera.lookAt(0, 1.3, -3);
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -271,55 +199,47 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-const sunLight = new THREE.DirectionalLight(0xfff0c8, 2.2);
+// --- BRIGHT LIGHTING ---
+const sunLight = new THREE.DirectionalLight(0xfff5e0, 2.8);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(1024, 1024);
-sunLight.shadow.camera.left = -25;
-sunLight.shadow.camera.right = 25;
-sunLight.shadow.camera.top = 20;
-sunLight.shadow.camera.bottom = -8;
+sunLight.shadow.camera.left = -30;
+sunLight.shadow.camera.right = 30;
+sunLight.shadow.camera.top = 25;
+sunLight.shadow.camera.bottom = -10;
 sunLight.shadow.camera.near = 0.5;
-sunLight.shadow.camera.far = 150;
+sunLight.shadow.camera.far = 200;
 sunLight.shadow.bias = -0.0004;
 sunLight.shadow.normalBias = 0.02;
+sunLight.position.set(25, 90, -35);
 scene.add(sunLight);
 scene.add(sunLight.target);
+sunLight.target.position.set(0, 0, -5);
+sunLight.target.updateMatrixWorld();
 
-const hemiLight = new THREE.HemisphereLight(0x87ceeb, 0xd4b483, 0.55);
+const hemiLight = new THREE.HemisphereLight(0x9dd4ff, 0xe8cf9c, 0.85);
 scene.add(hemiLight);
 
-const skyGeo = new THREE.SphereGeometry(220, 32, 16);
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.45);
+scene.add(ambientLight);
+
+// --- SKY SPHERE ---
+const skyGeo = new THREE.SphereGeometry(260, 32, 16);
 const skyMat = new THREE.ShaderMaterial({
   uniforms: {
-    topColor: { value: new THREE.Color(0x3a6ab8) },
-    botColor: { value: new THREE.Color(0xffd8a8) }
+    topColor: { value: new THREE.Color(0x4a9ae8) },
+    botColor: { value: new THREE.Color(0xd0e4f8) }
   },
-  vertexShader: `
-    varying vec3 vPos;
-    void main() {
-      vPos = position;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-    }
-  `,
-  fragmentShader: `
-    uniform vec3 topColor;
-    uniform vec3 botColor;
-    varying vec3 vPos;
-    void main() {
-      float h = normalize(vPos).y;
-      vec3 c = mix(botColor, topColor, smoothstep(-0.05, 0.55, h));
-      gl_FragColor = vec4(c, 1.0);
-    }
-  `,
+  vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform vec3 topColor; uniform vec3 botColor; varying vec3 vPos; void main(){ float h = normalize(vPos).y; vec3 c = mix(botColor, topColor, smoothstep(-0.05, 0.55, h)); gl_FragColor = vec4(c, 1.0); }`,
   side: THREE.BackSide,
   depthWrite: false
 });
-const skySphere = new THREE.Mesh(skyGeo, skyMat);
-scene.add(skySphere);
+scene.add(new THREE.Mesh(skyGeo, skyMat));
 
 const sunMesh = new THREE.Mesh(
   new THREE.SphereGeometry(6, 24, 16),
-  new THREE.MeshBasicMaterial({ color: 0xfff0b0, fog: false })
+  new THREE.MeshBasicMaterial({ color: 0xfff4c0, fog: false })
 );
 sunMesh.renderOrder = -1;
 scene.add(sunMesh);
@@ -329,6 +249,7 @@ const moonMesh = new THREE.Mesh(
   new THREE.MeshBasicMaterial({ color: 0xe8eefc, fog: false })
 );
 moonMesh.renderOrder = -1;
+moonMesh.visible = false;
 scene.add(moonMesh);
 
 const G = {
@@ -339,7 +260,9 @@ const G = {
   aliPassed: false, combatStarted: false, combatToastShown: false,
   slashT: 0, slashCD: 0, shake: 0, flash: 0, flashColor: '#ff6a6a',
   hudT: 0, walkPhase: 0, lastZ: 0, mawkibIdx: 0,
-  mawkibPoints: [0.22, 0.36, 0.50, 0.64, 0.78, 0.91], isMoving: false
+  mawkibPoints: [0.22, 0.36, 0.50, 0.64, 0.78, 0.91], isMoving: false,
+  spawnObsT: 1.0, spawnItemT: 0.7, spawnBgT: 0.35, spawnEnemyT: 1.8,
+  _karbalaSpawned: false
 };
 
 const obstacles = [];
@@ -364,7 +287,7 @@ function audioInit() {
     for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.4;
     const src = actx.createBufferSource(); src.buffer = buf; src.loop = true;
     const flt = actx.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 260;
-    windGain = actx.createGain(); windGain.gain.value = 0.022;
+    windGain = actx.createGain(); windGain.gain.value = 0.018;
     src.connect(flt); flt.connect(windGain); windGain.connect(actx.destination);
     src.start();
   } catch (e) {}
@@ -386,15 +309,11 @@ function chime() {
   [587, 880, 1175, 1568].forEach((f, i) => setTimeout(() => beep(f, 0.26, 'sine', 0.05), i * 85));
  }function createCharacter(isEnemy) {
   const g = new THREE.Group();
-  const robeColor = isEnemy ? 0x3a2230 : 0xf2ede2;
-  const robeDark  = isEnemy ? 0x2a1822 : 0xd8d0bc;
-  const skinColor = isEnemy ? 0x8a5a44 : 0xd4a574;
-  const robeMat = new THREE.MeshStandardMaterial({ color: robeColor, roughness: 0.82, metalness: 0.0 });
-  const robeDarkMat = new THREE.MeshStandardMaterial({ color: robeDark, roughness: 0.85, metalness: 0.0 });
-  const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.88 });
+  const robeMat = new THREE.MeshStandardMaterial({ color: isEnemy ? 0x3a2230 : 0xf2ede2, roughness: 0.82 });
+  const robeDarkMat = new THREE.MeshStandardMaterial({ color: isEnemy ? 0x2a1822 : 0xd8d0bc, roughness: 0.85 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: isEnemy ? 0x8a5a44 : 0xd4a574, roughness: 0.88 });
 
-  const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.28, 0.34, 0.92, 14), robeMat);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.92, 14), robeMat);
   body.position.y = 0.88;
   body.castShadow = true;
   g.add(body);
@@ -427,21 +346,18 @@ function chime() {
     wrap1.rotation.x = Math.PI / 2;
     wrap1.position.y = 1.63;
     g.add(wrap1);
-
-    const bandMat = new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.65, metalness: 0.1 });
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.028, 6, 18), bandMat);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.028, 6, 18),
+      new THREE.MeshStandardMaterial({ color: 0xc0392b, roughness: 0.65 }));
     band.rotation.x = Math.PI / 2;
     band.position.y = 1.58;
     g.add(band);
-
-    const beardMat = new THREE.MeshStandardMaterial({ color: 0x2a1e18, roughness: 0.92 });
     const beard = new THREE.Mesh(
-      new THREE.SphereGeometry(0.15, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.62), beardMat);
+      new THREE.SphereGeometry(0.15, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.62),
+      new THREE.MeshStandardMaterial({ color: 0x2a1e18, roughness: 0.92 }));
     beard.position.set(0, 1.44, -0.04);
     beard.scale.set(1, 0.85, 0.9);
     beard.rotation.x = Math.PI;
     g.add(beard);
-
     const eyeMat = new THREE.MeshStandardMaterial({ color: 0x1a1210, roughness: 0.9 });
     [-0.08, 0.08].forEach(dx => {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), eyeMat);
@@ -457,16 +373,14 @@ function chime() {
     const spike = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.18, 6), helmMat);
     spike.position.y = 1.88;
     g.add(spike);
-
     const eyeMat = new THREE.MeshStandardMaterial({
-      color: 0xff2222, emissive: 0xff2222, emissiveIntensity: 2.2, roughness: 0.4
+      color: 0xff2222, emissive: 0xff2222, emissiveIntensity: 2.8, roughness: 0.4
     });
     [-0.08, 0.08].forEach(dx => {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), eyeMat);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 6), eyeMat);
       eye.position.set(dx, 1.56, -0.19);
       g.add(eye);
     });
-
     const mask = new THREE.Mesh(
       new THREE.CylinderGeometry(0.22, 0.20, 0.22, 12, 1, true),
       new THREE.MeshStandardMaterial({ color: 0x2a1822, roughness: 0.7, side: THREE.DoubleSide }));
@@ -514,52 +428,61 @@ function chime() {
 
   let weapon = null;
   if (!isEnemy) {
+    // شمشیر ذوالفقار بزرگ و درخشان در دست راست، رو به جلو
     weapon = new THREE.Group();
-    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.16, 0.055),
+    const handle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.22, 0.08),
       new THREE.MeshStandardMaterial({ color: 0x8a6a30, roughness: 0.5, metalness: 0.3 }));
-    handle.position.y = 0.06;
+    handle.position.y = 0.1;
     weapon.add(handle);
-    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.065),
-      new THREE.MeshStandardMaterial({ color: 0xd4a537, metalness: 0.85, roughness: 0.28 }));
+    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.12),
+      new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.9, roughness: 0.25, emissive: 0x774400, emissiveIntensity: 0.6 }));
     weapon.add(guard);
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.78, 0.022),
-      new THREE.MeshStandardMaterial({ color: 0xd8dde3, metalness: 0.95, roughness: 0.18 }));
-    blade.position.y = 0.44;
+    const bladeMat = new THREE.MeshStandardMaterial({
+      color: 0xf4f8ff, metalness: 0.95, roughness: 0.15,
+      emissive: 0xffe08a, emissiveIntensity: 0.85
+    });
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.2, 0.04), bladeMat);
+    blade.position.y = 0.68;
     weapon.add(blade);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.14, 4),
-      new THREE.MeshStandardMaterial({ color: 0xebeef2, metalness: 0.95, roughness: 0.15 }));
-    tip.position.y = 0.90;
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.22, 4), bladeMat);
+    tip.position.y = 1.38;
     weapon.add(tip);
-    weapon.position.set(0, -0.60, 0);
-    weapon.rotation.x = 0.15;
-    weapon.visible = false;
+    weapon.scale.set(1.3, 1.3, 1.3);
+    weapon.position.set(0, -0.62, -0.05);
+    // blade points up + slight forward tilt
+    weapon.rotation.set(-0.35, 0, -0.15);
     rightArm.add(weapon);
   } else {
+    // نیزه دشمن
     weapon = new THREE.Group();
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.6, 6),
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.8, 6),
       new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.75 }));
     shaft.position.y = 0.3;
     weapon.add(shaft);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.24, 6),
-      new THREE.MeshStandardMaterial({ color: 0xb0b8c0, metalness: 0.85, roughness: 0.3 }));
-    tip.position.y = 1.20;
+    const tipMat = new THREE.MeshStandardMaterial({
+      color: 0xffcf66, metalness: 0.85, roughness: 0.3,
+      emissive: 0x664400, emissiveIntensity: 0.8
+    });
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.3, 6), tipMat);
+    tip.position.y = 1.35;
     weapon.add(tip);
-    weapon.position.set(0, -0.55, 0);
-    weapon.rotation.x = -0.35;
+    weapon.scale.set(1.25, 1.25, 1.25);
+    weapon.position.set(0, -0.58, -0.05);
+    weapon.rotation.set(-0.3, 0, 0);
     rightArm.add(weapon);
   }
 
   let backFlag = null;
   if (!isEnemy) {
     backFlag = new THREE.Group();
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1.1, 5),
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.1, 5),
       new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: 0.7 }));
     pole.position.y = 0.55;
     backFlag.add(pole);
     const cloth = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.35),
       new THREE.MeshStandardMaterial({
         color: 0x2d8659, roughness: 0.85, side: THREE.DoubleSide,
-        emissive: 0x0a2a18, emissiveIntensity: 0.15
+        emissive: 0x0a2a18, emissiveIntensity: 0.3
       }));
     cloth.position.set(-0.30, 0.90, 0);
     backFlag.add(cloth);
@@ -613,17 +536,16 @@ function animateCharacter(char, walkPhase, isMoving, isSlashing, slashProgress) 
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const x = c.getContext('2d');
-  x.fillStyle = '#d4b483';
+  x.fillStyle = '#e0c290';
   x.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 2500; i++) {
-    const px = Math.random() * 512;
-    const py = Math.random() * 512;
+    const px = Math.random() * 512, py = Math.random() * 512;
     const r = Math.random() * 3 + 1;
-    x.fillStyle = Math.random() > 0.5 ? 'rgba(180,140,90,0.35)' : 'rgba(238,210,160,0.32)';
+    x.fillStyle = Math.random() > 0.5 ? 'rgba(190,150,100,0.35)' : 'rgba(250,225,180,0.35)';
     x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill();
   }
   for (let i = 0; i < 22; i++) {
-    x.strokeStyle = 'rgba(160,120,80,0.16)';
+    x.strokeStyle = 'rgba(170,130,90,0.16)';
     x.lineWidth = 1.6;
     x.beginPath();
     x.moveTo(0, i * 24 + Math.random() * 10);
@@ -638,11 +560,11 @@ function animateCharacter(char, walkPhase, isMoving, isSlashing, slashProgress) 
   return tex;
 }
 const groundTex = makeGroundTexture();
-const groundGeo = new THREE.PlaneGeometry(140, 220);
-const groundMat = new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.92, metalness: 0.02 });
+const groundGeo = new THREE.PlaneGeometry(160, 260);
+const groundMat = new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.94, metalness: 0.02 });
 const ground = new THREE.Mesh(groundGeo, groundMat);
 ground.rotation.x = -Math.PI / 2;
-ground.position.set(0, 0, -70);
+ground.position.set(0, 0, -80);
 ground.receiveShadow = true;
 scene.add(ground);
 
@@ -657,18 +579,16 @@ for (let i = 0; i < 30; i++) {
 }
 
 function createDunes(zPos, baseHeight, amp, color) {
-  const w = 200, d = 40;
-  const geo = new THREE.PlaneGeometry(w, d, 40, 10);
+  const geo = new THREE.PlaneGeometry(240, 40, 40, 10);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
+    const x = pos.getX(i), y = pos.getY(i);
     const h = Math.sin(x * 0.08) * amp + Math.sin(x * 0.21 + 1.4) * amp * 0.45
             + Math.sin(x * 0.03 + y * 0.15) * amp * 0.6;
     pos.setZ(i, h);
   }
   geo.computeVertexNormals();
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0.0 });
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.95 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.set(0, baseHeight, zPos);
@@ -676,26 +596,26 @@ function createDunes(zPos, baseHeight, amp, color) {
   scene.add(mesh);
   return mesh;
 }
-const dune1 = createDunes(-95, 8, 5.5, 0xb8926a);
-const dune2 = createDunes(-65, 4, 3.5, 0xc2a078);
+createDunes(-100, 8, 5.5, 0xc8a078);
+createDunes(-70, 4, 3.5, 0xd4b488);
 
 function createPalm(scale) {
   const g = new THREE.Group();
   const s = scale || 1;
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: 0.88 });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x8a6a44, roughness: 0.88 });
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * s, 0.24 * s, 4.2 * s, 8), trunkMat);
   trunk.position.y = 2.1 * s;
   trunk.castShadow = true;
   g.add(trunk);
   for (let i = 0; i < 5; i++) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.21 * s, 0.03 * s, 4, 10),
-      new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.9 }));
+      new THREE.MeshStandardMaterial({ color: 0x6a4a30, roughness: 0.9 }));
     ring.rotation.x = Math.PI / 2;
     ring.position.y = (0.4 + i * 0.85) * s;
     g.add(ring);
   }
-  const leafMat = new THREE.MeshStandardMaterial({ color: 0x2d8659, roughness: 0.85, side: THREE.DoubleSide });
-  const leafMatHi = new THREE.MeshStandardMaterial({ color: 0x4ca870, roughness: 0.8, side: THREE.DoubleSide });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x3a9a68, roughness: 0.85, side: THREE.DoubleSide });
+  const leafMatHi = new THREE.MeshStandardMaterial({ color: 0x5cc080, roughness: 0.8, side: THREE.DoubleSide });
   for (let i = 0; i < 7; i++) {
     const ang = (i / 7) * Math.PI * 2;
     const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.5 * s, 1.8 * s, 4, 1, true), i % 2 ? leafMat : leafMatHi);
@@ -715,22 +635,21 @@ function createPalm(scale) {
  }function createFlag(color, scale) {
   const g = new THREE.Group();
   const s = scale || 1;
-  const poleMat = new THREE.MeshStandardMaterial({ color: 0xa98a5a, roughness: 0.7, metalness: 0.25 });
+  const poleMat = new THREE.MeshStandardMaterial({ color: 0xb89660, roughness: 0.7, metalness: 0.25 });
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04 * s, 0.04 * s, 3.6 * s, 6), poleMat);
   pole.position.y = 1.8 * s;
   pole.castShadow = true;
   g.add(pole);
   const clothMat = new THREE.MeshStandardMaterial({
     color, roughness: 0.82, side: THREE.DoubleSide,
-    emissive: color, emissiveIntensity: 0.06
+    emissive: color, emissiveIntensity: 0.12
   });
-  const clothGeo = new THREE.PlaneGeometry(1.6 * s, 1.0 * s, 8, 4);
-  const cloth = new THREE.Mesh(clothGeo, clothMat);
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(1.6 * s, 1.0 * s, 8, 4), clothMat);
   cloth.position.set(0.85 * s, 3.0 * s, 0);
   cloth.castShadow = true;
   g.add(cloth);
   const finial = new THREE.Mesh(new THREE.SphereGeometry(0.08 * s, 8, 6),
-    new THREE.MeshStandardMaterial({ color: 0xd4a537, metalness: 0.9, roughness: 0.25 }));
+    new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.9, roughness: 0.25 }));
   finial.position.y = 3.65 * s;
   g.add(finial);
   g.userData = { cloth };
@@ -740,13 +659,13 @@ function createPalm(scale) {
 function createTent(scale) {
   const g = new THREE.Group();
   const s = scale || 1;
-  const baseMat = new THREE.MeshStandardMaterial({ color: 0x8a4a4a, roughness: 0.85 });
-  const base = new THREE.Mesh(new THREE.BoxGeometry(4.5 * s, 2.2 * s, 3.2 * s), baseMat);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(4.5 * s, 2.2 * s, 3.2 * s),
+    new THREE.MeshStandardMaterial({ color: 0x9a5a5a, roughness: 0.85 }));
   base.position.y = 1.1 * s;
   base.castShadow = true; base.receiveShadow = true;
   g.add(base);
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x9a3a3a, roughness: 0.82 });
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(3.4 * s, 1.8 * s, 4), roofMat);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(3.4 * s, 1.8 * s, 4),
+    new THREE.MeshStandardMaterial({ color: 0xaa4a4a, roughness: 0.82 }));
   roof.position.y = 3.0 * s;
   roof.rotation.y = Math.PI / 4;
   roof.castShadow = true;
@@ -760,27 +679,27 @@ function createTent(scale) {
 
 function createMawkib() {
   const g = new THREE.Group();
-  const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e7c44, roughness: 0.72, metalness: 0.05 });
-  const base = new THREE.Mesh(new THREE.BoxGeometry(6.2, 2.6, 4.0), baseMat);
+  const base = new THREE.Mesh(new THREE.BoxGeometry(6.2, 2.6, 4.0),
+    new THREE.MeshStandardMaterial({ color: 0x25884c, roughness: 0.72, metalness: 0.05 }));
   base.position.y = 1.3;
   base.castShadow = true; base.receiveShadow = true;
   g.add(base);
-  const roofMat = new THREE.MeshStandardMaterial({ color: 0x165a30, roughness: 0.75 });
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.6, 2.2, 4), roofMat);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(4.6, 2.2, 4),
+    new THREE.MeshStandardMaterial({ color: 0x1c6234, roughness: 0.75 }));
   roof.position.y = 3.65;
   roof.rotation.y = Math.PI / 4;
   roof.castShadow = true;
   g.add(roof);
-  const bannerMat = new THREE.MeshStandardMaterial({
-    color: 0xf6e8c6, roughness: 0.8, side: THREE.DoubleSide,
-    emissive: 0x4a3a10, emissiveIntensity: 0.15
-  });
-  const banner = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 0.8), bannerMat);
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 0.8),
+    new THREE.MeshStandardMaterial({
+      color: 0xf6e8c6, roughness: 0.8, side: THREE.DoubleSide,
+      emissive: 0x4a3a10, emissiveIntensity: 0.25
+    }));
   banner.position.set(0, 2.85, 2.02);
   g.add(banner);
   [-2.6, 2.6].forEach(dx => {
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 4.2, 6),
-      new THREE.MeshStandardMaterial({ color: 0x8a6a30, roughness: 0.7 }));
+      new THREE.MeshStandardMaterial({ color: 0x9a7a40, roughness: 0.7 }));
     pole.position.set(dx, 2.1, 2.0);
     g.add(pole);
   });
@@ -792,30 +711,30 @@ function createMawkib() {
     const mat = new THREE.MeshStandardMaterial({
       color: lightColors[i % 4],
       emissive: lightColors[i % 4],
-      emissiveIntensity: 1.5
+      emissiveIntensity: 1.8
     });
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), mat);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), mat);
     bulb.position.set(lx, ly, 2.15);
     g.add(bulb);
   }
   const samovar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.30, 0.65, 10),
-    new THREE.MeshStandardMaterial({ color: 0xc6984a, metalness: 0.7, roughness: 0.3 }));
+    new THREE.MeshStandardMaterial({ color: 0xd6a85a, metalness: 0.7, roughness: 0.3 }));
   samovar.position.set(1.4, 0.35, 2.2);
   g.add(samovar);
   return g;
- }function createShrine(isKarbala) {
+                                                         }function createShrine(isKarbala) {
   const g = new THREE.Group();
   const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xd4a537, metalness: 0.9, roughness: 0.22,
-    emissive: 0x4a2a00, emissiveIntensity: 0.35
+    color: 0xe0b048, metalness: 0.9, roughness: 0.22,
+    emissive: 0x5a3200, emissiveIntensity: 0.5
   });
   const goldBrightMat = new THREE.MeshStandardMaterial({
-    color: 0xffe08a, metalness: 0.95, roughness: 0.15,
-    emissive: 0x6a3a10, emissiveIntensity: 0.5
+    color: 0xffe898, metalness: 0.95, roughness: 0.15,
+    emissive: 0x8a4a10, emissiveIntensity: 0.7
   });
-  const tileMat = new THREE.MeshStandardMaterial({ color: 0x1e8a94, roughness: 0.35, metalness: 0.35 });
-  const tileBrightMat = new THREE.MeshStandardMaterial({ color: 0x50c0d0, roughness: 0.3, metalness: 0.4 });
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0xd8c8a8, roughness: 0.85 });
+  const tileMat = new THREE.MeshStandardMaterial({ color: 0x2a9aa4, roughness: 0.35, metalness: 0.35 });
+  const tileBrightMat = new THREE.MeshStandardMaterial({ color: 0x5ed0e0, roughness: 0.3, metalness: 0.4 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xe8d8b8, roughness: 0.85 });
 
   const base = new THREE.Mesh(new THREE.BoxGeometry(8, 3.2, 5.5), tileMat);
   base.position.y = 1.6;
@@ -868,14 +787,14 @@ function createMawkib() {
     g.add(wall);
   });
 
-  const flagColors = isKarbala ? [0x2d8659, 0xc0392b] : [0x2d8659, 0x2d8659];
+  const flagColors = isKarbala ? [0x3a9a68, 0xd03a3a] : [0x3a9a68, 0x3a9a68];
   [-5.2, 5.2].forEach((dx, idx) => {
     const fg = createFlag(flagColors[idx], 0.7);
     fg.position.set(dx, 3.0, 2.5);
     g.add(fg);
   });
 
-  const glow = new THREE.PointLight(0xffcc66, 3.5, 30, 2);
+  const glow = new THREE.PointLight(0xffcc66, 4.0, 35, 2);
   glow.position.set(0, 4.5, 3.5);
   g.add(glow);
 
@@ -884,40 +803,40 @@ function createMawkib() {
 
 function createWaterBottle() {
   const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.55, 12),
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.62, 12),
     new THREE.MeshStandardMaterial({
-      color: 0x60c8f0, metalness: 0.15, roughness: 0.25,
-      emissive: 0x1a4a6a, emissiveIntensity: 0.4,
-      transparent: true, opacity: 0.85
+      color: 0x60d0f8, metalness: 0.15, roughness: 0.25,
+      emissive: 0x2a7aa8, emissiveIntensity: 0.9,
+      transparent: true, opacity: 0.88
     }));
   body.position.y = 0.55;
   body.castShadow = true;
   g.add(body);
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.1, 8),
-    new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.6, roughness: 0.3 }));
-  cap.position.y = 0.87;
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.11, 8),
+    new THREE.MeshStandardMaterial({ color: 0xffd166, metalness: 0.6, roughness: 0.3, emissive: 0x664400, emissiveIntensity: 0.4 }));
+  cap.position.y = 0.9;
   g.add(cap);
   return g;
 }
 
 function createDatesBowl() {
   const g = new THREE.Group();
-  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.28, 0.18, 14, 1, true),
-    new THREE.MeshStandardMaterial({ color: 0xc89a3a, metalness: 0.5, roughness: 0.35, side: THREE.DoubleSide }));
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.30, 0.20, 14, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0xf0c04a, metalness: 0.5, roughness: 0.35, side: THREE.DoubleSide, emissive: 0x6a4a10, emissiveIntensity: 0.4 }));
   bowl.position.y = 0.55;
   bowl.castShadow = true;
   g.add(bowl);
-  const bowlBottom = new THREE.Mesh(new THREE.CircleGeometry(0.28, 14),
-    new THREE.MeshStandardMaterial({ color: 0xa07020, metalness: 0.5, roughness: 0.4, side: THREE.DoubleSide }));
+  const bowlBottom = new THREE.Mesh(new THREE.CircleGeometry(0.30, 14),
+    new THREE.MeshStandardMaterial({ color: 0xc08a30, metalness: 0.5, roughness: 0.4, side: THREE.DoubleSide }));
   bowlBottom.rotation.x = -Math.PI / 2;
   bowlBottom.position.y = 0.47;
   g.add(bowlBottom);
-  const dateMat = new THREE.MeshStandardMaterial({ color: 0x5a2a10, roughness: 0.7 });
-  for (let i = 0; i < 7; i++) {
-    const ang = (i / 7) * Math.PI * 2;
-    const r = 0.14;
-    const d = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), dateMat);
-    d.position.set(Math.cos(ang) * r, 0.63 + Math.random() * 0.05, Math.sin(ang) * r);
+  const dateMat = new THREE.MeshStandardMaterial({ color: 0x7a3a14, roughness: 0.7, emissive: 0x3a1a08, emissiveIntensity: 0.3 });
+  for (let i = 0; i < 8; i++) {
+    const ang = (i / 8) * Math.PI * 2;
+    const r = 0.16;
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), dateMat);
+    d.position.set(Math.cos(ang) * r, 0.66 + Math.random() * 0.05, Math.sin(ang) * r);
     d.scale.set(1, 0.75, 1);
     g.add(d);
   }
@@ -926,7 +845,7 @@ function createDatesBowl() {
 
 function createRock() {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: 0x7a7672, roughness: 0.92 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0x8a8680, roughness: 0.92 });
   const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.75, 0), mat);
   rock.position.y = 0.7;
   rock.rotation.set(rand(0, 6.28), rand(0, 6.28), rand(0, 6.28));
@@ -942,12 +861,12 @@ function createRock() {
 
 function createBarrel() {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: 0x8a4a20, roughness: 0.65, metalness: 0.25 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0xa85a28, roughness: 0.65, metalness: 0.25 });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.05, 14), mat);
   body.position.y = 0.52;
   body.castShadow = true; body.receiveShadow = true;
   g.add(body);
-  const bandMat = new THREE.MeshStandardMaterial({ color: 0x4a2810, metalness: 0.5, roughness: 0.4 });
+  const bandMat = new THREE.MeshStandardMaterial({ color: 0x5a3010, metalness: 0.5, roughness: 0.4 });
   [0.25, 0.78].forEach(y => {
     const band = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.09, 14), bandMat);
     band.position.y = y;
@@ -958,8 +877,8 @@ function createBarrel() {
 
 function createBush() {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: 0x2d6a3a, roughness: 0.88 });
-  const matHi = new THREE.MeshStandardMaterial({ color: 0x4a9a58, roughness: 0.85 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0x3a8a4a, roughness: 0.88 });
+  const matHi = new THREE.MeshStandardMaterial({ color: 0x5aba78, roughness: 0.85 });
   [[0, 0.55, 0, 0.42], [0.35, 0.42, 0.1, 0.32], [-0.32, 0.38, -0.1, 0.34]].forEach(([x, y, z, r], i) => {
     const s = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), i % 2 ? mat : matHi);
     s.position.set(x, y, z);
@@ -978,9 +897,10 @@ function createObstacle(type) {
   const char = createCharacter(true);
   char.position.set(0, 0, z);
   char.rotation.y = Math.PI;
+  char.scale.set(1.15, 1.15, 1.15);
   char.castShadow = true;
   return {
-    char, z, speed: 4 + rand(0, 3), alive: true,
+    char, z, speed: 5 + rand(0, 3), alive: true,
     bob: rand(0, 6.28), attackAnim: 0
   };
 }
@@ -990,12 +910,13 @@ function spawnObstacle() {
   const type = pick(types);
   const g = createObstacle(type);
   const z = -55;
-  g.position.set(0, 0, z);
+  g.position.set(rand(-0.35, 0.35), 0, z);
+  g.scale.setScalar(1.25);
   worldGroup.add(g);
   obstacles.push({
     mesh: g, z, type, hit: false,
-    radius: type === 'rock' ? 0.9 : (type === 'barrel' ? 0.55 : 0.6),
-    height: type === 'rock' ? 0.9 : (type === 'barrel' ? 1.05 : 0.6)
+    radius: type === 'rock' ? 0.95 : (type === 'barrel' ? 0.6 : 0.65),
+    height: type === 'rock' ? 1.05 : (type === 'barrel' ? 1.2 : 0.7)
   });
 }
 
@@ -1003,13 +924,14 @@ function spawnItem() {
   const isWater = Math.random() < 0.6;
   const high = Math.random() < 0.35;
   const g = isWater ? createWaterBottle() : createDatesBowl();
+  g.scale.setScalar(1.45);
   const z = -55;
-  const y = high ? 2.0 : 0.0;
-  g.position.set(0, y, z);
+  const y = high ? 2.1 : 0.0;
+  g.position.set(rand(-0.35, 0.35), y, z);
   worldGroup.add(g);
   items.push({
     mesh: g, z, baseY: y, type: isWater ? 'water' : 'dates',
-    taken: false, bob: rand(0, 6.28), radius: 0.55
+    taken: false, bob: rand(0, 6.28), radius: 0.6
   });
 }
 
@@ -1029,7 +951,7 @@ function spawnScenery() {
     x = side * rand(7, 13);
   } else if (r < 0.72) {
     type = 'flag';
-    const cols = [0xc0392b, 0x2d8659, 0x1a1a1a];
+    const cols = [0xd03a3a, 0x3a9a68, 0x262626];
     g = createFlag(pick(cols), rand(0.85, 1.1));
     side = pick([-1, 1]);
     x = side * rand(6, 10);
@@ -1054,25 +976,25 @@ function spawnMawkibEntity() {
 }
 
 function spawnDustParticle(x, y, z) {
-  const geo = new THREE.SphereGeometry(0.08, 4, 3);
-  const mat = new THREE.MeshBasicMaterial({ color: 0xd4b483, transparent: true, opacity: 0.55 });
+  const geo = new THREE.SphereGeometry(0.09, 4, 3);
+  const mat = new THREE.MeshBasicMaterial({ color: 0xe0c090, transparent: true, opacity: 0.7 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(x, y, z);
   worldGroup.add(mesh);
   particles.push({
     mesh, vx: rand(-1.5, 1.5), vy: rand(0.5, 2.0), vz: rand(0.5, 2.0),
-    life: 0.55, maxLife: 0.55, baseScale: 1
+    life: 0.55, maxLife: 0.55
   });
 }
 
 function spawnSpark(x, y, z, color) {
-  const geo = new THREE.SphereGeometry(0.1, 4, 3);
+  const geo = new THREE.SphereGeometry(0.12, 4, 3);
   const mat = new THREE.MeshBasicMaterial({ color: color || 0xffd166, transparent: true, opacity: 1 });
   const mesh = new THREE.Mesh(geo, mat);
   mesh.position.set(x, y, z);
   worldGroup.add(mesh);
   sparks.push({
-    mesh, vx: rand(-2.5, 2.5), vy: rand(1.0, 3.2), vz: rand(-1.0, 1.5),
+    mesh, vx: rand(-2.8, 2.8), vy: rand(1.2, 3.4), vz: rand(-1.2, 1.8),
     life: 0.55, maxLife: 0.55
   });
 }
@@ -1082,8 +1004,8 @@ function addFloatText(worldX, worldY, worldZ, txt, color) {
     worldX, worldY, worldZ, txt, color: color || '#ffe08a',
     life: 1.15, maxLife: 1.15
   });
-     }const player = createCharacter(false);
-player.rotation.y = Math.PI;
+                   }const player = createCharacter(false);
+player.rotation.y = 0;
 player.position.set(0, 0, 0);
 scene.add(player);
 
@@ -1103,19 +1025,13 @@ function resetGame() {
   G.aliPassed = false; G.combatStarted = false; G.combatToastShown = false;
   G.slashT = 0; G.slashCD = 0; G.shake = 0; G.flash = 0;
   G.walkPhase = 0; G.mawkibIdx = 0;
+  G.spawnObsT = 1.0; G.spawnItemT = 0.7; G.spawnBgT = 0.35; G.spawnEnemyT = 1.8;
+  G._karbalaSpawned = false;
   [...obstacles, ...items, ...enemies, ...mawkibs, ...scenery, ...particles, ...sparks].forEach(e => {
     worldGroup.remove(e.mesh || e.char);
-    if (e.mesh) {
-      e.mesh.traverse(o => {
-        if (o.geometry) o.geometry.dispose();
-        if (o.material) {
-          if (Array.isArray(o.material)) o.material.forEach(m => m.dispose());
-          else o.material.dispose();
-        }
-      });
-    }
-    if (e.char) {
-      e.char.traverse(o => {
+    const obj = e.mesh || e.char;
+    if (obj) {
+      obj.traverse(o => {
         if (o.geometry) o.geometry.dispose();
         if (o.material) {
           if (Array.isArray(o.material)) o.material.forEach(m => m.dispose());
@@ -1128,8 +1044,9 @@ function resetGame() {
   mawkibs.length = 0; scenery.length = 0; particles.length = 0;
   sparks.length = 0; floatTexts.length = 0;
   player.position.set(0, 0, 0);
-  player.userData.weapon.visible = false;
-  if (player.userData.backFlag) player.userData.backFlag.visible = true;
+  player.rotation.y = 0;
+  player.userData.weapon.visible = true;
+  if (player.userData.backFlag) player.userData.backFlag.visible = false;
   for (let i = 0; i < 6; i++) spawnScenery();
   document.getElementById('saveStatus').textContent = '';
 }
@@ -1303,54 +1220,36 @@ function showToast(text, color) {
   const el = document.getElementById('toast');
   el.textContent = text; el.style.color = color || '#ffd98a';
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
  }function updateSkyAndLights() {
-  const hour = (6 + G.progress * 24) % 24;
-  const sunAngle = ((hour - 6) / 24) * Math.PI * 2;
-  const sunX = -Math.cos(sunAngle) * 90;
-  const sunY = Math.sin(sunAngle) * 85 + 5;
-  const sunZ = -80;
-  sunMesh.position.set(sunX, sunY, sunZ);
-  sunMesh.visible = sunY > -8;
-  const moonAngle = sunAngle + Math.PI;
-  const moonX = -Math.cos(moonAngle) * 90;
-  const moonY = Math.sin(moonAngle) * 85 + 5;
-  const moonZ = -80;
-  moonMesh.position.set(moonX, moonY, moonZ);
-  moonMesh.visible = moonY > -8;
-  const dayAmt = clamp(Math.sin(sunAngle) * 1.5 + 0.5, 0, 1);
-  const nightAmt = 1 - dayAmt;
-  const sunsetAmt = clamp(1 - Math.abs(Math.sin(sunAngle)) * 3, 0, 1) * (sunY > -5 ? 1 : 0);
-  const topDay = new THREE.Color(0x5aa8e8);
-  const topSunset = new THREE.Color(0x7a5a9a);
-  const topNight = new THREE.Color(0x0a0e28);
-  const botDay = new THREE.Color(0xd8e8f8);
-  const botSunset = new THREE.Color(0xff9966);
-  const botNight = new THREE.Color(0x1a1e42);
-  const skyTop = topNight.clone().lerp(topDay, dayAmt).lerp(topSunset, sunsetAmt * 0.6);
-  const skyBot = botNight.clone().lerp(botDay, dayAmt).lerp(botSunset, sunsetAmt * 0.8);
-  skyMat.uniforms.topColor.value.copy(skyTop);
-  skyMat.uniforms.botColor.value.copy(skyBot);
-  const fogColor = skyBot.clone();
-  scene.fog.color.copy(fogColor);
-  scene.fog.near = 30;
-  scene.fog.far = 100 - nightAmt * 30;
-  const sunIntensity = Math.max(0, Math.sin(sunAngle)) * 2.5 + 0.15;
-  if (sunY > -5) {
-    sunLight.position.set(sunX, sunY, sunZ);
-    sunLight.color.setRGB(1.0, 0.92 + sunsetAmt * 0.05, 0.78 - sunsetAmt * 0.25);
-    sunLight.intensity = sunIntensity;
-  } else {
-    sunLight.position.set(moonX, moonY, moonZ);
-    sunLight.color.setRGB(0.55, 0.65, 0.9);
-    sunLight.intensity = Math.max(0, Math.sin(moonAngle)) * 0.6 + 0.1;
-  }
-  sunLight.target.position.set(0, 1, -5);
+  // همیشه روز روشن؛ خورشید آرام‌آرام از صبح به بعدازظهر می‌رود
+  const t = G.progress;
+  sunLight.position.set(20 + t * 20, 90, -35);
+  sunLight.target.position.set(0, 0, -5);
   sunLight.target.updateMatrixWorld();
-  hemiLight.intensity = 0.15 + dayAmt * 0.65;
-  hemiLight.color.copy(topDay.clone().lerp(topNight, nightAmt));
-  hemiLight.groundColor.copy(botDay.clone().lerp(botNight, nightAmt));
-  renderer.toneMappingExposure = 0.9 + dayAmt * 0.35;
+  sunLight.intensity = 2.8;
+  sunLight.color.setHex(0xfff5e0);
+
+  // موقعیت ظاهری خورشید در آسمان (بالا و کمی سمت راست)
+  sunMesh.position.set(55, 110, -130);
+  sunMesh.visible = true;
+  moonMesh.visible = false;
+
+  // آسمان آبی روشن
+  skyMat.uniforms.topColor.value.setHex(0x4a9ae8);
+  skyMat.uniforms.botColor.value.setHex(0xd0e4f8);
+
+  // مه کم‌رنگ و روشن
+  scene.fog.color.setHex(0xd0e4f8);
+  scene.fog.near = 55;
+  scene.fog.far = 175;
+
+  // نورهای قوی
+  hemiLight.intensity = 0.9;
+  hemiLight.color.setHex(0x9dd4ff);
+  hemiLight.groundColor.setHex(0xe8cf9c);
+  ambientLight.intensity = 0.5;
+  renderer.toneMappingExposure = 1.2;
 }
 
 function doJump() {
@@ -1358,7 +1257,7 @@ function doJump() {
   if (G.state !== 'playing') return;
   let enemyNear = false;
   for (const e of enemies) {
-    if (e.alive && e.z > -5 && e.z < 3) { enemyNear = true; break; }
+    if (e.alive && e.z > -6 && e.z < 3) { enemyNear = true; break; }
   }
   if (enemyNear) doSlash();
   if (G.onGround) {
@@ -1381,7 +1280,7 @@ function doSlash() {
   let hitAny = false;
   for (const e of enemies) {
     if (!e.alive) continue;
-    if (e.z > -4 && e.z < 4) {
+    if (e.z > -6 && e.z < 4) {
       e.alive = false;
       hitAny = true;
       G.enemiesDefeated++;
@@ -1409,9 +1308,10 @@ function update(dt) {
   if (G.slashT > 0) G.slashT = Math.max(0, G.slashT - dt);
   if (G.slashCD > 0) G.slashCD = Math.max(0, G.slashCD - dt);
 
+  updateSkyAndLights();
+
   if (G.state !== 'playing') {
     animateCharacter(player, 0, false, false, 0);
-    updateSkyAndLights();
     const menuScroll = 3 * dt;
     scenery.forEach(s => {
       s.z += menuScroll;
@@ -1430,7 +1330,7 @@ function update(dt) {
   G.playTime += dt;
   G.speed = 12 * (1 + G.progress * 0.28);
   const dz = G.speed * dt;
-  G.progress += dz / 800;
+  G.progress += dz / 1200;
   groundTex.offset.y += dz * 0.02;
 
   pathMarkers.forEach(m => {
@@ -1453,12 +1353,49 @@ function update(dt) {
   const slashProg = isSlashing ? 1 - G.slashT / 0.28 : 0;
   animateCharacter(player, G.walkPhase, true, isSlashing, slashProg);
 
-  const showSword = G.progress >= COMBAT_PROGRESS || G.slashT > 0;
-  player.userData.weapon.visible = showSword;
-  if (player.userData.backFlag) player.userData.backFlag.visible = !showSword;
+  // شمشیر همیشه در دست دیده می‌شود
+  player.userData.weapon.visible = true;
+  if (player.userData.backFlag) player.userData.backFlag.visible = false;
 
   if (G.onGround && G.t % 0.1 < dt) {
     spawnDustParticle(rand(-0.3, 0.3), 0.1, 0.3 + rand(0, 0.2));
+  }
+
+  // --- تولید مداوم منظره، مانع، آیتم، دشمن ---
+  G.spawnBgT -= dt;
+  if (G.spawnBgT <= 0) {
+    spawnScenery();
+    G.spawnBgT = rand(0.55, 1.25);
+  }
+
+  G.spawnObsT -= dt;
+  if (G.spawnObsT <= 0) {
+    spawnObstacle();
+    const base = G.combatStarted ? 1.85 : 1.5 - G.progress * 0.35;
+    G.spawnObsT = rand(base * 0.9, base * 1.35);
+  }
+
+  G.spawnItemT -= dt;
+  if (G.spawnItemT <= 0) {
+    spawnItem();
+    G.spawnItemT = rand(0.85, 1.8);
+  }
+
+  if (G.progress >= COMBAT_PROGRESS) {
+    G.combatStarted = true;
+    if (!G.combatToastShown) {
+      G.combatToastShown = true;
+      showToast('⚔️ دشمنان حمله کردند! با شمشیر بزن', '#ff9f68');
+      beep(240, 0.18, 'sawtooth', 0.05);
+    }
+    document.getElementById('slashBtn').classList.add('pulse');
+    G.spawnEnemyT -= dt;
+    if (G.spawnEnemyT <= 0) {
+      spawnEnemy();
+      G.spawnEnemyT = rand(1.6, 2.5);
+    }
+  } else {
+    document.getElementById('slashBtn').classList.remove('pulse');
   }
 
   while (G.mawkibIdx < G.mawkibPoints.length && G.progress >= G.mawkibPoints[G.mawkibIdx]) {
@@ -1481,19 +1418,7 @@ function update(dt) {
     scenery.push({ mesh: shrine, z: -25, type: 'shrine', isShrine: true, side: -1 });
   }
 
-  if (G.progress >= COMBAT_PROGRESS) {
-    G.combatStarted = true;
-    if (!G.combatToastShown) {
-      G.combatToastShown = true;
-      showToast('⚔️ دشمنان حمله کردند! با شمشیر بزن', '#ff9f68');
-      beep(240, 0.18, 'sawtooth', 0.05);
-    }
-    document.getElementById('slashBtn').classList.add('pulse');
-  } else {
-    document.getElementById('slashBtn').classList.remove('pulse');
-  }
-
-  G.energy -= dt * 0.9;
+  G.energy -= dt * 0.7;
   if (G.energy <= 0) {
     G.energy = 0;
     updateHUD();
@@ -1552,9 +1477,8 @@ function update(dt) {
     o.z += dz;
     o.mesh.position.z = o.z;
     if (!o.hit && o.z > -0.7 && o.z < 0.7) {
-      const obsTop = o.height;
       const playerBottom = G.jumpY;
-      if (playerBottom < obsTop - 0.05) {
+      if (playerBottom < o.height - 0.05) {
         o.hit = true;
         G.obstaclesHit++;
         G.energy -= 17;
@@ -1587,10 +1511,10 @@ function update(dt) {
     it.z += dz;
     it.mesh.position.z = it.z;
     it.mesh.position.y = it.baseY + Math.sin(G.t * 3 + it.bob) * 0.15;
-    if (!it.taken && it.z > -0.7 && it.z < 0.7) {
+    if (!it.taken && it.z > -0.8 && it.z < 0.8) {
       const playerMidY = G.jumpY + 1.0;
       const itemY = it.mesh.position.y + 0.6;
-      if (Math.abs(playerMidY - itemY) < 1.6) {
+      if (Math.abs(playerMidY - itemY) < 1.8) {
         it.taken = true;
         G.combo = Math.min(5, G.combo + 1);
         G.comboT = 3.6;
@@ -1640,10 +1564,10 @@ function update(dt) {
     e.z += (dz + e.speed * dt);
     e.char.position.z = e.z;
     animateCharacter(e.char, G.t * 10 + e.bob, true, false, 0);
-    if (e.z > -2.5 && e.z < 2.5) {
+    if (e.z > -3.2 && e.z < 2.5) {
       e.attackAnim = Math.max(0, e.attackAnim - dt);
       if (e.attackAnim <= 0) {
-        e.attackAnim = 0.5;
+        e.attackAnim = 0.55;
         G.energy -= 11;
         G.score = Math.max(0, G.score - 12);
         G.shake = 0.8;
@@ -1698,7 +1622,7 @@ function updateParticles(dt) {
       particles.splice(i, 1);
     } else {
       const a = p.life / p.maxLife;
-      p.mesh.material.opacity = a * 0.55;
+      p.mesh.material.opacity = a * 0.7;
       const sc = 0.5 + a * 0.6;
       p.mesh.scale.set(sc, sc, sc);
     }
@@ -1787,19 +1711,22 @@ function loop(ts) {
   let dt = (ts - lastTs) / 1000;
   lastTs = ts;
   if (dt > 0.05) dt = 0.05;
+
   if (G.shake > 0) {
     const s = G.shake * 0.4;
     camera.position.x = rand(-s, s);
-    camera.position.y = 5 + rand(-s, s);
+    camera.position.y = 4.5 + rand(-s, s);
   } else {
     camera.position.x = 0;
-    camera.position.y = 5 + (G.state === 'playing' ? G.jumpY * 0.2 : 0);
+    camera.position.y = 4.5 + (G.state === 'playing' ? G.jumpY * 0.2 : 0);
   }
-  camera.position.z = 10;
+  camera.position.z = 9;
   camera.lookAt(0, 1.3 + G.jumpY * 0.15, -3);
+
   update(dt);
   renderer.render(scene, camera);
   renderFloatTexts();
+
   if (G.flash > 0) {
     let fEl = document.getElementById('flashOverlay');
     if (!fEl) {
@@ -1814,6 +1741,7 @@ function loop(ts) {
     const fEl = document.getElementById('flashOverlay');
     if (fEl) fEl.style.opacity = 0;
   }
+
   requestAnimationFrame(loop);
 }
 
@@ -1888,7 +1816,7 @@ for (let i = 0; i < 8; i++) {
   const r = Math.random();
   let g, x;
   if (r < 0.42) { g = createPalm(rand(0.75, 1.15)); x = pick([-1, 1]) * rand(7, 13); }
-  else if (r < 0.72) { g = createFlag(pick([0xc0392b, 0x2d8659, 0x1a1a1a]), rand(0.85, 1.1)); x = pick([-1, 1]) * rand(6, 10); }
+  else if (r < 0.72) { g = createFlag(pick([0xd03a3a, 0x3a9a68, 0x262626]), rand(0.85, 1.1)); x = pick([-1, 1]) * rand(6, 10); }
   else { g = createTent(rand(0.85, 1.05)); x = pick([-1, 1]) * rand(7, 11); }
   const z = 20 - i * 8;
   g.position.set(x, 0, z);
